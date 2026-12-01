@@ -72,18 +72,20 @@ NT counts HCP only
 
 It becomes risky to bid after opponents bid 1NT because they have so much strength.
 
+Breaking ties:
+- responding 4-4 lower ranking
+
+
 Bidding: Opening
 ----------------
-Pass: 0-13 TP (with exceptions)
+Pass: 0-12 TP (with exceptions)
 
 1NT: 15-17 HCP, balanced hand
 Balanced hand: no void, no singleton, at most 1 doubleton
 
 1 level suit bid: 13-21 TP
 a) longest 5+ card major, higher ranking on tie.
-b) otherwise longest 3+ card minor, higher ranking on tie (except 3-3 bid 1C).
-   - Opening 1C: 16% of time will have 3 clubs.
-   - Opening 1D: you will almost always have 4+ diamonds.
+b) otherwise longest 3+ card minor (ties => higher ranking, except 3-3 bid 1C).
 
 Preempts (weak 2 bids: 2S,2H,2D): Not enough TP to open @ 1 level, 6 card suit with 2/3 or 3/5 top honours.
 - Typically 5-9/10 HCP
@@ -93,7 +95,6 @@ Preempts (weak 2 bids: 2S,2H,2D): Not enough TP to open @ 1 level, 6 card suit w
 2C (Artificial, forcing): 22+ TP or 9+ tricks in hand
 - Want to get to game with <6 TP in partner
 Artificial: says nothing about clubs
-
 
 Bidding: Responding to 1-level major bids
 -----------------------------------------
@@ -128,6 +129,8 @@ Bidding: Responding to 1-level minor bids
 Opening  3 cards  4 cards  5 cards  6 cards  7+ cards
 1♢       5%       40%      40%      15%      5%
 1♣       15%      25%      35%      15%      5%
+- Opening 1C => 16% of time partner has 3 clubs.
+- Opening 1D => almost always has 4+ diamonds.
 
 Pass: 0-5 TP => 6+ TP must make a bid.
 
@@ -197,3 +200,7 @@ Glossary
 --------
 spot card: 9 or lower
 stopper: a high card that prevents opponent running down a suit (especially in NT).
+
+Questions:
+----------
+When responding to a 1-level major opening - prefer finding minor fit or NT bid?
