@@ -1,0 +1,513 @@
+% common.tex -- everything shared by a4.tex and letter.tex.
+% Defines the packages, fonts, suit symbols, the two card faces (\sideA = Rules,
+% \sideB = Scoring), the 4-up and 1-up layouts, and \minibridgerules which typesets
+% both pages. Define \oneupmode before \input-ing the paper file to get the 1-up
+% layout (one card per page, the 4-up cell scaled 2x), e.g.
+%   pdflatex -jobname=Bridge-rules-1up '\def\oneupmode{}\input{letter}'
+%
+% It expects the including file to have already loaded \documentclass and geometry
+% (zero margins), because the paper size is the only thing that differs.
+%
+% Print double-sided (flip on LONG edge) at 100% / "Actual size", then cut along the
+% dashed centre lines (printed on the front page only). All four cells on a page are identical, so left/right mirroring
+% is not an issue.
+
+\usepackage[scaled]{helvet}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\usepackage{calc}
+\usepackage{xcolor}
+\usepackage{colortbl}% cell backgrounds (colour key)
+\usepackage{pifont}
+\usepackage{enumitem}
+\usepackage{multirow}
+\usepackage[super]{nth}
+\usepackage{url}\urlstyle{sf}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\hyphenpenalty=10000 \exhyphenpenalty=10000 \tolerance=2000 \emergencystretch=2em
+
+% ---- CONFIGURE ----
+{\catcode`\#=12 \gdef\footurl{https://github.com/michal-dobrogost/irl-games#Bridge}}  % URL under the title on both card sides
+\newlength{\inset}\setlength{\inset}{0.25in}   % white margin inside each cell
+\newcommand{\bodysize}{\fontsize{9}{10.8}\selectfont}
+\newcommand{\titlesize}{\fontsize{19}{21}\selectfont}
+\newcommand{\gap}{\vspace{0.7\baselineskip}}
+\newcommand{\smallgap}{\vspace{0.1\baselineskip}}
+% -------------------
+
+% colors
+\definecolor{mygray}{gray}{0.66}
+% bid colours for the bidding chart (see \colorkey on side B): the full-strength
+% colours, then the light tints actually used (\bidtint% colour, the rest white)
+\definecolor{bidnonforcingfull}{HTML}{C4BD8C}% non-forcing: greyish khaki yellow, a duller relative of invite
+\definecolor{bidforcingfull}{HTML}{7DC152}% forcing: light green
+\definecolor{bidgamefull}{HTML}{4E8A3E}% game: dark green
+\definecolor{bidinvitefull}{HTML}{F2D24B}% invitational: yellow
+\definecolor{bidsignofffull}{HTML}{E5483A}% signoff: red
+\definecolor{bidconventionfull}{HTML}{4A90D9}% conventional: blue
+\newcommand{\bidtint}{20}% tint strength: % of full colour mixed with white (100 = full colour)
+\colorlet{bidnonforcing}{bidnonforcingfull!\bidtint!white}
+\colorlet{bidforcing}{bidforcingfull!\bidtint!white}
+\colorlet{bidgame}{bidgamefull!\bidtint!white}
+\colorlet{bidinvite}{bidinvitefull!\bidtint!white}
+\colorlet{bidsignoff}{bidsignofffull!\bidtint!white}
+\colorlet{bidconvention}{bidconventionfull!\bidtint!white}
+
+% suit symbols
+\newcommand{\Club}{\ding{168}}
+\newcommand{\Diamondsuit}{{\color{red}\ding{169}}}
+\newcommand{\Heart}{{\color{red}\ding{170}}}
+\newcommand{\Spade}{\ding{171}}
+% suit length (0 void, 1 singleton, 2 doubleton) as a digit on a small card with a
+% second card offset behind it like a drop shadow. The front card sits on the
+% baseline and is as tall as the lowercase ascenders (the height of "l").
+\newlength{\suitht}
+% Optional first argument is a suit (option 2): \suit[\Spade]{5} puts a tiny pip
+% in the top-left corner and moves the digit down and right; the card is wider.
+\newcommand{\suit}[2][]{\settoheight{\suitht}{l}%
+  \if\relax\detokenize{#1}\relax
+  \begin{tikzpicture}[baseline=0pt,x=\suitht,y=\suitht,line width=0.35pt]
+    \draw[fill=white] (0.14,-0.14) rectangle ++(0.68,1);% shadow card
+    \draw[fill=white] (0,0) rectangle (0.68,1);% front card
+    \node[font=\tiny,inner sep=0pt] at (0.34,0.5) {#2};
+  \end{tikzpicture}%
+  \else
+  \begin{tikzpicture}[baseline=0pt,x=\suitht,y=\suitht,line width=0.35pt]
+    \draw[fill=white] (0.14,-0.14) rectangle ++(0.95,1);% shadow card
+    \draw[fill=white] (0,0) rectangle (0.95,1);% front card
+    \node[inner sep=0pt] at (0.24,0.74) {\scalebox{0.35}{#1}};% corner pip
+    \node[font=\tiny,inner sep=0pt] at (0.6,0.4) {#2};
+  \end{tikzpicture}%
+  \fi}
+
+% Option 1: a digit in white on a large suit symbol. #1 = pifont \ding code,
+% #2 = colour, #3 = digit, #4 = height of the digit centre as a fraction of the
+% symbol height (the lobes of each suit sit differently).
+\newcommand{\bigsuit}[4]{\settoheight{\suitht}{l}%
+  \begin{tikzpicture}[baseline=0pt,x=\suitht,y=\suitht]
+    \node[inner sep=0pt,anchor=south,text=#2] (s) at (0,0)
+      {\resizebox{!}{1.35\suitht}{\ding{#1}}};
+    \node[inner sep=0pt,font=\tiny\bfseries,text=white] at ($(s.south)!#4!(s.north)$) {#3};
+  \end{tikzpicture}}
+\newcommand{\SpadeN}[1]{\bigsuit{171}{black}{#1}{0.48}}
+\newcommand{\HeartN}[1]{\bigsuit{170}{red}{#1}{0.6}}
+\newcommand{\DiamondN}[1]{\bigsuit{169}{red}{#1}{0.5}}
+\newcommand{\ClubN}[1]{\bigsuit{168}{black}{#1}{0.55}}
+
+% Balance scale icon (stands in for the balance emoji, which pdflatex cannot
+% print). Sits on the baseline and is as tall as a lowercase "l", like \suit.
+\newcommand{\balance}{\settoheight{\suitht}{l}%
+  \begin{tikzpicture}[baseline=0pt,x=\suitht,y=\suitht,line width=0.35pt,line cap=round]
+    \draw (0.3,0) -- (0.9,0);% foot
+    \draw (0.6,0) -- (0.6,0.88);% post
+    \fill (0.6,0.92) circle[radius=0.07];% knob
+    \draw (0,0.8) -- (1.2,0.8);% beam
+    \draw (0.12,0.8) -- (0,0.42) (0.12,0.8) -- (0.24,0.42);% left strings
+    \draw (1.08,0.8) -- (0.96,0.42) (1.08,0.8) -- (1.2,0.42);% right strings
+    \fill (-0.03,0.42) arc[start angle=180,end angle=360,radius=0.15];% left pan
+    \fill (0.93,0.42) arc[start angle=180,end angle=360,radius=0.15];% right pan
+  \end{tikzpicture}}
+
+% Suit letters to symbols: s h d c (or S H D C) become \Spade \Heart
+% \Diamondsuit \Club, any other character is printed as is.
+% \suitletters{shd} gives the three symbols.
+\newcommand{\suitchar}[1]{%
+  \if s#1\Spade{}\else\if S#1\Spade{}\else
+  \if h#1\Heart{}\else\if H#1\Heart{}\else
+  \if d#1\Diamondsuit{}\else\if D#1\Diamondsuit{}\else
+  \if c#1\Club{}\else\if C#1\Club{}\else #1\fi\fi\fi\fi\fi\fi\fi\fi}
+\newcommand{\suitletters}[1]{\leavevmode\suitlettersloop#1\relax}% \leavevmode: start the paragraph before a red suit's colour change, or a p-column cell that begins with one gets an empty first line
+\def\suitlettersloop#1{\ifx\relax#1\else\suitchar{#1}\expandafter\suitlettersloop\fi}
+% Arrow out of the 2C (Stayman) bid in the 1NT responses table to a small
+% "Stayman" table of the opener's rebids, in the same shape | bid layout as the
+% response tables. Drawn as an overlay so the 1NT table
+% keeps its size. The bottom of the rebid table lines up with the bottom of the
+% 1NT table: below the 2C row's baseline are its depth, 4 more rows (10+ LH x2,
+% 2NT, 3NT) and 3 rules.
+\newcommand{\stayman}{%
+  \begin{tikzpicture}[overlay,baseline=0pt]
+    \draw[->,line width=0.4pt] (2.5pt,0.3em) -- (17.2pt,0.3em);% ends just short of the table
+    % x = 19.2pt: equal space to the 1NT table on the left and the colour key on the right
+    \node[anchor=south west,inner sep=0pt] (stayman) at (19.2pt,
+        -\dimexpr\dp\strutbox+4\ht\strutbox+4\dp\strutbox+3\arrayrulewidth\relax)
+      {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
+       \begin{tabular}[b]{|l|l|}
+         \hline
+         \multicolumn{2}{|l|}{Stayman} \\% spans both columns, no wider than they are
+         \hline
+         Opener & rebid \\
+         \hline
+         \suitlen{h}{4}{+} & \cellcolor{bidnonforcing}\bid{2H} \\
+         \hline
+         \suitlen{s}{4}{+} & \cellcolor{bidnonforcing}\bid{2S} \\
+         \hline
+         \suitlen{sh}{0}{3} & \cellcolor{bidconvention}\bid{2D} \\
+         \hline
+       \end{tabular}};
+    % footnote for the "new" bids in the 1S table, centred in the open space bounded
+    % by the 1NT table, the 1S table, the bottom of the 1D table and the top of the
+    % Stayman table (the shifts were measured from the render, so re-check if those tables move)
+    \node[anchor=center,inner sep=0pt,align=right,font=\fontsize{7}{8.4}\selectfont] at ([xshift=9.8pt,yshift=14.4pt]stayman.north west)
+      {\newnote{}new\\suit};
+  \end{tikzpicture}}
+% mark on the "new" bids in the 1S table, explained under the 1D table
+% next in the footnote-mark series after side A's *, dagger, double dagger.
+% \newmark: the mark in a table cell, linking to the note; \newmarkfirst also holds
+% the target the note links back to (use it once); \newnote: the mark in the note
+% (\markname, \cardside and \raisedtarget are defined with the side A marks below)
+\newcommand{\newmark}{\hyperlink{\markname{\cardside}{newsuit}}{$^\S$}}
+\newcommand{\newmarkfirst}{\raisedtarget{\markname{\cardside}{newsuitmark}}\newmark}
+\newcommand{\newnote}{\raisedtarget{\markname{\cardside}{newsuit}}\hyperlink{\markname{\cardside}{newsuitmark}}{$^\S$}}
+% Colour key for the bidding chart: a one-column table, each bid type on its colour.
+\newcommand{\colorkey}{%
+  {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
+  \begin{tabular}[b]{|l|}
+    \hline
+    \cellcolor{bidforcing}Forcing --- must bid again\\
+    \hline
+    \cellcolor{bidinvite}Invite --- bid game if strong \\
+    \hline
+    \cellcolor{bidnonforcing}Non-Forcing --- pass or bid \\
+    \hline
+    \cellcolor{bidsignoff}Signoff --- stop bidding \\
+    \hline
+    \cellcolor{bidconvention}Conventional --- artificial \\
+    \hline
+  \end{tabular}}}
+
+% A bid in bold, level then suit letters: \bid{4H}, \bid{4SH}, \bid{1NT}
+\newcommand{\bid}[1]{\textbf{\suitletters{#1}}}
+
+% Suit length: suit symbol(s), given as letters from shdc, with the minimum
+% length as a subscript and the maximum as a superscript. An empty maximum means
+% no limit and shows "+":
+%   \suitlen{s}{5}{7}   5 to 7 spades
+%   \suitlen{sh}{5}{}   5+ spades or hearts
+%   \suitlen{s}{5}{5}   exactly 5 spades
+% Uses text-font digits (not math) so they match the Helvetica body.
+% When min and max are equal (an exact length) only the subscript is shown.
+\newcommand{\suitlen}[3]{\suitletters{#1}%
+  \ifnum\pdfstrcmp{#2}{#3}=0 \else
+  \makebox[0pt][l]{\raisebox{0.75ex}{\tiny
+  \if\relax\detokenize{#3}\relax +\else #3\fi}}\fi
+  \raisebox{-0.35ex}{\tiny #2}}
+% Option 4: count with the suit as a superscript: \suitplus{5+}{\Spade}
+\newcommand{\suitplus}[2]{#1\textsuperscript{#2}}
+
+% 2x2 block of suits, then the title to its right
+\newcommand{\cardtitle}[1]{%
+  \noindent\hbox to \linewidth{%
+    \vbox{\fontsize{15}{16}\selectfont\offinterlineskip
+      \hbox to 2.1em{\hss\Spade\hss\Heart\hss}\vskip 0.15em
+      \hbox to 2.1em{\hss\Diamondsuit\hss\Club\hss}}%
+    \hspace{0.5em}%
+    \vbox{\hsize=\dimexpr\linewidth-3em\relax
+      \hbox{\titlesize\bfseries #1}\vskip 0.1em
+      \hbox{\fontsize{6.5}{7.8}\selectfont\color{gray}\expandafter\url\expandafter{\footurl}}}\hss}%
+  \par\titlegap}
+\newcommand{\titlegap}{\vspace{0.8\baselineskip}}% space under the title; side A uses less
+
+\newlength{\cellw}\newlength{\cellh}
+\setlength{\cellw}{0.5\paperwidth}
+\setlength{\cellh}{0.5\paperheight}
+
+% optional note pinned to the bottom of a card side
+\newcommand{\cardfooter}[1][]{\vspace{0.33\baselineskip}\vfill#1\vspace*{-14pt}}% negative space lets the notes sit into the bottom margin, closer to the cut than to the text above
+
+% point ranges in the bidding table, padded so the numbers line up in a column:
+% \ptrange{5}{10} gives " 5–10", \ptrange{6}{9} gives " 6–9 " (the second number
+% sits right after the dash), \ptplus{22} gives "22+" with the same width
+\newcommand{\ptnum}[1]{\makebox[\widthof{00}][r]{#1}}
+\newcommand{\ptrange}[2]{\ptnum{#1}--\makebox[\widthof{00}][l]{#2}}
+\newcommand{\ptplus}[1]{\ptnum{#1}\makebox[\widthof{--00}][l]{+}}
+
+% ---------- clickable reference marks ----------
+% Each side is repeated (4-up), so link targets are numbered per card copy:
+% a mark jumps to the footnote on the same card, and the two \ddagger marks
+% (Min on the Rules side, Hand Valuation Points on the Guide side) jump to each other.
+\newcounter{cardcopy}
+% link targets sit about two body lines above their mark, so a viewer that scrolls
+% the target to the top of the window shows the footnote just below it
+% (a fixed length: \baselineskip is zero inside tables)
+\newcommand{\raisedtarget}[1]{\raisebox{20pt}[0pt][0pt]{\hypertarget{#1}{}}}
+\newcommand{\cardside}{A}\newcommand{\othercardside}{B}
+\newcommand{\markname}[2]{#1-\arabic{cardcopy}-#2}
+\newcommand{\starmark}{\hyperlink{\markname{\cardside}{star}}{$^*$}}
+\newcommand{\startarget}{\raisedtarget{\markname{\cardside}{star}}$^*$}
+\newcommand{\daggermark}{\hyperlink{\markname{\cardside}{dagger}}{$^\dagger$}}
+\newcommand{\daggertarget}{\raisedtarget{\markname{\cardside}{dagger}}$^\dagger$}
+\newcommand{\ddaggermark}{\raisedtarget{\markname{\cardside}{ddagger}}\hyperlink{\markname{\othercardside}{ddagger}}{$^\ddagger$}}
+
+% ---------- SIDE B: SCORING ----------
+\newcommand{\sideB}{%
+  \renewcommand{\cardside}{B}\renewcommand{\othercardside}{A}%
+  \raggedright
+  % tighter gaps than side A so the stacked response tables fit above the cut
+  \renewcommand{\gap}{\vspace{0.35\baselineskip}}%
+  \cardtitle{Bridge Guide}
+
+  \textbf{Hand Valuation Points (P)\ddaggermark}\gap
+
+  % Hand value table. The right-hand cell of each row is a nested table whose
+  % columns split the same width evenly: 4 high cards, 3 short-suit holdings.
+  % label column width, shared with the bidding table so the two line up
+  \settowidth{\dimen2}{Short suit w/ 8+ card fit (S)}% fits the longest label on one line
+  \edef\hvlab{\the\dimen2}%
+  {\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}%
+  \setlength{\dimen4}{\dimexpr\linewidth-\dimen2-2\tabcolsep-3\arrayrulewidth\relax}% right-hand cell width
+  \edef\hvfour{\the\dimexpr(\dimen4-6\tabcolsep-3\arrayrulewidth)/4\relax}%
+  \edef\hvthree{\the\dimexpr(\dimen4-4\tabcolsep-2\arrayrulewidth)/3\relax}%
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{\hvlab}|@{}l@{}|}
+    \hline
+    High card points (H) &
+      \begin{tabular}[t]{@{}*{3}{>{\centering\arraybackslash}p{\hvfour}|}>{\centering\arraybackslash}p{\hvfour}@{}}
+        A~\textbf{4} & K~\textbf{3} & Q~\textbf{2} & J~\textbf{1}
+      \end{tabular} \\
+    \hline
+    Long suit points (L) & \hspace{\tabcolsep}\textbf{+1} per card beyond 4 (6-card suit = +2) \\
+    \hline
+    Short suit, 8+ card fit (S) &
+      % "void" is short, so it lends 10pt to the two longer cells
+      \begin{tabular}[t]{@{}>{\centering\arraybackslash}p{\dimexpr\hvthree-10pt}|*{1}{>{\centering\arraybackslash}p{\dimexpr\hvthree+5pt}|}>{\centering\arraybackslash}p{\dimexpr\hvthree+5pt}@{}}
+        \suit{0}\,void~\textbf{5} & \suit{1}\,singleton~\textbf{3} & \suit{2}\,doubleton~\textbf{1}
+      \end{tabular} \\
+    \hline
+  \end{tabular}}\gap
+
+  \textbf{Bidding: top-down priority (contract preference \suitletters{SH}\,$\geq$\,NT\,$>$\,\suitletters{DC})}\gap
+
+
+  % opening bids: Points, Shape and Bid sized to their longest entries; the
+  % Comment column takes the rest of the line so the table is full width
+  {\setlength{\tabcolsep}{1.7pt}\renewcommand{\arraystretch}{1.0}% tighter rows so the response tables clear the cut; 1.7pt padding is the most that keeps the longest note (2 of AKQ or 3 of AKQJT) on one line
+  \settowidth{\dimen6}{12--21 LH}%
+  \settowidth{\dimen8}{good 6(7+) card suit}%
+  \settowidth{\dimen0}{\suitlen{sh}{5}{+} (5+ card major)}\ifdim\dimen0>\dimen8 \dimen8=\dimen0 \fi
+  \settowidth{\dimen0}{\suitlen{dc}{3}{+} (3+ card minor)}\ifdim\dimen0>\dimen8 \dimen8=\dimen0 \fi
+  \settowidth{\dimen2}{Opening bid}%
+  \settowidth{\dimen0}{\bid{2(3+)SHD(C)}}\ifdim\dimen0>\dimen2 \dimen2=\dimen0 \fi
+  \begin{tabular}{|>{\raggedright\arraybackslash}p{\dimen6}|>{\raggedright\arraybackslash}p{\dimen8}|>{\raggedright\arraybackslash}p{\dimen2}|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-\dimen6-\dimen8-\dimen2-8\tabcolsep-5\arrayrulewidth\relax}|}
+    \hline
+    Points & Shape & Opening bid & Note\\
+    \hline
+    \ptrange{15}{17} H & \multirow{2}{=}{\balance{} (balanced)} & \cellcolor{bidnonforcing}\bid{1NT} & \multirow{2}{=}{no \suit{0} or \suit{1}, one max \suit{2}} \\
+    \ptrange{20}{21} H & & \cellcolor{bidnonforcing}\bid{2NT} & \\
+    \hline
+    \ptrange{13}{21} LH & \suitlen{sh}{5}{+} (5+ card major) & \cellcolor{bidnonforcing}\bid{1SH} & bid longer suit, tied: \Spade{} \\
+    \hline
+    \ptrange{13}{21} LH & \suitlen{dc}{3}{+} (3+ card minor) & \cellcolor{bidnonforcing}\bid{1DC} & bid longer, 4-4+ \Diamondsuit{} 3-3 \Club{} \\
+    \hline
+    \ptrange{5}{10} H & good 6(7+) card suit & \cellcolor{bidnonforcing}\bid{2(3+)SHD(C)} & 2 of AKQ or 3 of AKQJT \\
+    \hline
+    \ptplus{22} LH & any & \cellcolor{bidconvention}\bid{2C} & may have zero \Club{}s\\
+    \hline
+  \end{tabular}} \\
+  \gap
+  Determine fit (8+ card suit) and game bonus (25+ P) across 2 hands.
+
+  % The response tables are [t]-aligned and start with \hline, so their top rule
+  % sits on the next baseline, a full line below the text. Pull them back up.
+  \vspace{-0.45\baselineskip}
+  % responses to partner's opening, side by side: 1NT on the left, 1 of a suit on the right
+  % (1.6pt padding so both fit on one line; the 1NT table width also sets where the Stayman table starts)
+  % (the 1 of suit table starts as a copy of the 1NT one)
+  % left-hand column: the 1 of a minor table with the 1NT table stacked below
+  \noindent{\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
+  \begin{tabular}[t]{@{}l@{}}
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    \multicolumn{2}{|l|}{\bid{1d} (\bid{1c}) responses} & bid \\
+    \hline
+    \ptplus{6} LH   & \suitlen{sh}{4}{+} (\suitlen{d}{4}{+}) & \cellcolor{bidforcing}\bid{1sh} (\bid{1d}) \\
+    \hline
+    \ptrange{6}{10} H   & & \cellcolor{bidnonforcing}\bid{1NT} \\
+    \ptrange{11}{12} H  & \suitlen{sh}{0}{3} \balance{} & \cellcolor{bidinvite}\bid{2NT} \\
+    \ptrange{13}{15} H  & & \cellcolor{bidsignoff}\bid{3NT} \\
+    \hline
+    \ptrange{6}{9} SH   & \multirow{2}{*}{\suitlen{sh}{0}{3} \suitlen{d}{4}{+} (\suitlen{c}{5}{+})} & \cellcolor{bidnonforcing}\bid{2d} (\bid{2c}) \\
+    \ptrange{10}{11} SH & & \cellcolor{bidinvite}\bid{3d} (\bid{3c}) \\
+    \hline
+    \ptplus{10} LH   & \suitlen{sh}{0}{3} \suitlen{c}{4}{+} & \cellcolor{bidforcing}\bid{2c} \\
+    \hline
+  \end{tabular} \\[2pt]
+  {\setlength{\tabcolsep}{3pt}% more padding than the tables above; limited by the Stayman table reaching the colour key
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    \multicolumn{2}{|l|}{1NT responses} & bid \\
+    \hline
+    \ptrange{0}{7} LH & \suitlen{shd}{5}{} & \cellcolor{bidsignoff}\bid{2SHD} \\
+    \hline
+    \ptplus{8} LH & \suitlen{sh}{4}{4} & \cellcolor{bidconvention}\bid{2C}\stayman \\
+    \hline
+    \multirow{2}{*}{\ptplus{10} LH} & \suitlen{sh}{5}{5} & \cellcolor{bidforcing}\bid{3SH} \\
+    & \suitlen{sh}{6}{+} & \cellcolor{bidsignoff}\bid{4SH} \\
+    \hline
+    \ptrange{8}{9} LH & \multirow{2}{*}{\begin{tabular}{@{}l@{}}$\approx$\,\balance{}\end{tabular}} & \cellcolor{bidinvite}\bid{2NT} \\
+    \ptrange{10}{15} LH & & \cellcolor{bidsignoff}\bid{3NT} \\
+    %\cline{1-1}\cline{3-3}
+    %18--19 H & & \bid{6NT} \\
+    \hline
+  \end{tabular}}
+  \end{tabular}}\hfill
+  % right-hand column: the 1 of a major table
+  {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    \multicolumn{2}{|l|}{1\Spade{} (1\Heart{}) responses} & bid \\
+    \hline
+    \ptrange{0}{7} H & \begin{tabular}[t]{@{}l@{}}\suitlen{s}{5}{},\,\suit{0} or \suit{1}\end{tabular} & \cellcolor{bidsignoff}\bid{4S} \\
+    \hline
+    \ptrange{6}{9} SH   & \suitlen{s}{3}{}                     & \cellcolor{bidnonforcing}\bid{2S} \\
+    \ptrange{10}{11} SH & \suitlen{s}{4}{}\,|\,\suitlen{s}{3}{3} & \cellcolor{bidinvite}\bid{3S}\,|\,{\setlength{\fboxsep}{0pt}\colorbox{bidforcing}{\strut new\newmarkfirst$\rightarrow$\,}\colorbox{bidinvite}{\strut\bid{3s}}} \\
+    \ptrange{12}{15} SH & \suitlen{s}{3}{}                     & \cellcolor{bidforcing}new\newmark$\rightarrow$\,{\setlength{\fboxsep}{0pt}%
+      % red from the 4S to the right edge of the cell: the column is as wide as the
+      % 10-11 row's bid, so fill the rest of that width plus the cell padding
+      \settowidth{\dimen0}{\bid{3S}\,|\,new\newmark$\rightarrow$\,\bid{4s}}%
+      \settowidth{\dimen2}{new\newmark$\rightarrow$\,}%
+      \colorbox{bidsignoff}{\strut\makebox[\dimexpr\dimen0-\dimen2+\tabcolsep\relax][l]{\bid{4s}}}\hspace{-\tabcolsep}} \\
+    \hline
+    \ptplus{6} LH & (\suitlen{s}{4}{+}) & \cellcolor{bidforcing}(\bid{1s}) \\
+    \ptplus{10} LH & \suitlen{h}{5}{+} | \suitlen{dc}{4}{+} & \cellcolor{bidforcing}\bid{2h} | \bid{2dc} \\
+    \hline
+    \ptrange{13}{15} H & \multirow{2}{*}{\suitlen{s}{0}{2}, \balance{}} & \cellcolor{bidsignoff}\bid{3NT} \\
+    \ptrange{11}{12} H & & \cellcolor{bidinvite}\bid{2NT} \\
+    \hline
+    \ptrange{6}{10} H & any & \cellcolor{bidnonforcing}\bid{1NT} \\
+    \hline
+  \end{tabular}}
+
+  % colour key in the bottom right corner: a zero-height line placed right under
+  % the tables, with the key raised so its bottom lines up with the bottom of the
+  % left-hand column (the 1NT table) and the layout below is unchanged
+  \nointerlineskip
+  \noindent\makebox[\linewidth][r]{\sbox0{\colorkey}\raisebox{\dp0}[0pt][0pt]{\usebox0}}
+
+  \cardfooter
+}
+
+% ---------- SIDE A: RULES ----------
+\newcommand{\sideA}{%
+  \renewcommand{\cardside}{A}\renewcommand{\othercardside}{B}%
+  \renewcommand{\titlegap}{\vspace{0.4\baselineskip}}% tighter than side B so the footnotes clear the cut
+  \cardtitle{Bridge Rules}
+  {\raggedright\begin{enumerate}[leftmargin=1.5em,itemsep=0.25\baselineskip,topsep=0pt,parsep=0pt]
+    \item \textbf{Deal} 13 cards each to 4 players on 2 teams. Partners sit opposite.
+    \item \textbf{Bid} clockwise, dealer first: pass, or name a level (1–7) plus a trump
+      suit or no trump (NT)\starmark. The level is the tricks needed beyond 6 (4\Heart{} =
+10 tricks). Each bid must be a higher level, or the same level in a
+higher suit: NT > \Spade{} > \Heart{} > \Diamondsuit{} > \Club{}.
+      Three passes after a bid make it the \emph{contract}. Partner \nth{1} to bid the contract \emph{strain} (suit or NT) is \emph{declarer}.
+
+      %Three passes in a row end bidding.
+      %Last bid is the \emph{contract}.
+      %Partner \nth{1} to bid contract suit is \emph{declarer}.
+      %Four passes: redeal.
+    \item \textbf{Opening lead:} player left of declarer plays a card face up (\nth{1} trick).
+    \item \textbf{Dummy:} declarer's partner turns their hand face up.
+    \item
+      \textbf{Tricks:} play clockwise, one card each.
+      \emph{You must follow the suit led if you can}; otherwise play a trump or any other card.
+      Declarer plays both their own hand and dummy.
+      A trick is won by the highest trump, else the highest card of the suit led (A, K, Q, J, 10 ... 2).
+      The 4 cards played are turned face down and the winner leads to the next trick.
+    \item \textbf{Contract made:} declarers score \emph{for each trick taken beyond 6}\starmark:\\
+      \emph{NT} \textbf{40} trick 7, \textbf{30} tricks 8+\quad\textperiodcentered\quad \emph{Majors (\Spade{}\Heart{})} \textbf{30}\quad\textperiodcentered\quad \emph{Minors (\Diamondsuit{}\Club{})} \textbf{20} \\
+  \smallgap
+  and are awarded all applicable bonuses \emph{based on the contract}:
+  \smallgap
+
+  {\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{1.95pt}% narrower padding so the table fits the card
+  \begin{tabular}{|l|l|l|l|l|l|}
+    \hline
+    Type & Criteria & Strain & Value\ddaggermark & Level & Bonus (V\daggermark)\\
+    \hline
+    Part-score & score $<$ 100 & any & --- & {\textbf{\footnotesize\textless{} game}} & \textbf{50} \\
+    \hline
+    Game &
+      {\renewcommand{\arraystretch}{1.0}\begin{tabular}[t]{@{}l@{}}contract's\\trick\\ score $\ge$ 100\end{tabular}} &
+      {\renewcommand{\arraystretch}{1.0}\begin{tabular}[t]{@{}l@{}}
+        \textbf{No trump}\\
+        \textbf{Major} (\Spade{}\Heart)\\
+        \textbf{Minor} (\Diamondsuit{}\Club)
+      \end{tabular}} &
+      {\renewcommand{\arraystretch}{1.0}\begin{tabular}[t]{@{}l@{}}
+        \textbf{25}\\
+        \textbf{25}\\
+        \textbf{29}
+      \end{tabular}} &
+      {\renewcommand{\arraystretch}{1.0}\begin{tabular}[t]{@{}l@{}}
+        \textbf{3}+ \\
+        \textbf{4}+ \\
+        \textbf{5}+
+      \end{tabular}} &
+      \textbf{300} (500)\\
+    \hline
+    \color{mygray}Small slam & \color{mygray}level = 6 & \color{mygray}--- & \color{mygray}33 & \color{mygray}6 & \color{mygray}500 (750)\\
+    \hline
+    \color{mygray}Grand slam & \color{mygray}level = 7 & \color{mygray}--- & \color{mygray}37 & \color{mygray}7 & \color{mygray}1000 (1500)\\
+    \hline
+    \color{mygray}Insult & \begin{tabular}[b]{@{}l|l@{}}\color{mygray}re & \color{mygray}doubled\end{tabular} & \color{mygray}--- & \color{mygray}--- & \color{mygray}--- & \begin{tabular}[b]{@{}l|l@{}}\color{mygray}100 & \color{mygray}50\end{tabular} \\
+    \hline
+  \end{tabular}}
+
+\item \makebox[\linewidth][l]{\textbf{Contract set:} defenders get 50 (100\daggermark) per undertrick short of contract.}% overhangs the right margin slightly so it stays on one line
+  \end{enumerate}}
+
+
+
+  \cardfooter[{\fontsize{6.4}{7.8}\selectfont\noindent\settowidth{\dimen0}{$^*$\,}\hangindent=\dimen0 \hangafter=1 % later lines line up with the text after the mark
+    \startarget\,\emph{Double} opponent's last bid: tricks $\times$2; overtricks 100; undertricks 100, 200, 200, then 300.
+    \\\emph{Redouble} opponent's last double: $\times$2 again. A new bid cancels (re)doubling.\par
+    \noindent\daggertarget\,\emph{Vulnerable} changes bonuses, undertricks \& (re)doubles: overtricks 200; undertricks 200, then 300.\par\smallskip}]
+}
+
+% ---------- layout ----------
+% \cardscale (percent) shrinks a card's contents uniformly; set it before \input{common}.
+\providecommand{\cardscale}{100}
+\newcommand{\cell}[1]{%
+  \stepcounter{cardcopy}% numbers this copy's link targets
+  \vbox to \cellh{\vss\hbox to \cellw{\hss
+    \scalebox{\fpeval{\cardscale/100}}{%
+      \parbox[c][\dimexpr(\cellh-2\inset)*100/\cardscale\relax][t]{\dimexpr(\cellw-2\inset)*100/\cardscale\relax}{\bodysize #1}}%
+  \hss}\vss}}
+\newcommand{\cellrow}[1]{\hbox to \paperwidth{\cell{#1}\cell{#1}}}
+
+\newcommand{\fourup}[1]{%
+  \setcounter{cardcopy}{0}%
+  \noindent\vbox to \paperheight{\offinterlineskip\cellrow{#1}\cellrow{#1}}}
+
+% Dashed cut lines through the page centre; drawn on the front page only, so the
+% back side prints clean. Must follow \fourup in the same paragraph.
+\newcommand{\cutlines}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[gray!60,dash pattern=on 3pt off 3pt,thin]
+      (current page.north) -- (current page.south);
+    \draw[gray!60,dash pattern=on 3pt off 3pt,thin]
+      (current page.west) -- (current page.east);
+  \end{tikzpicture}}
+
+% One cell (laid out exactly as in the 4-up version) scaled 2x to fill the page.
+\newcommand{\oneup}[1]{%
+  \setcounter{cardcopy}{0}%
+  \noindent\vbox to \paperheight{\offinterlineskip\scalebox{2}{\cell{#1}}\vss}}
+
+% Page 1 = side A (Rules), page 2 = side B (Scoring); four copies each in 4-up mode.
+\ifdefined\oneupmode
+  \newcommand{\minibridgerules}{%
+    \oneup{\sideA}
+    \newpage
+    \oneup{\sideB}
+  }
+\else
+  \newcommand{\minibridgerules}{%
+    \fourup{\sideA}\cutlines
+    \newpage
+    \fourup{\sideB}
+  }
+\fi

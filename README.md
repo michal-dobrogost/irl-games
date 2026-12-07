@@ -2,8 +2,16 @@
 
 Short, printable rule cheat sheets for real life games (e.g. card games). Each one prints 4-up on a single double-sided page; a 1-up version (one card per page) is also available.
 
-## MiniBridge
-MiniBridge is a simplified form of the card game *contract bridge*. It does away with bidding to focus on learning the basics.
+## Bridge
+Contract bridge is a classic four-player partnership game that rewards skillful card play and effective communication with your partner. Every deal is a new puzzle: you reason from incomplete information and weigh the odds of where the missing cards lie, much like making decisions in the real world. Learning to play and bid in a shared language with your partner builds teamwork skills. The rules side covers dealing, bidding, play and scoring. The second side is a bidding guide for the most commonly dealt hands.
+
+For an introduction to bridge play without bidding, see [MiniBridge](#minibridge).
+
+- 4-up: [letter](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/bridge/bridge-rules.pdf) or [a4](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/bridge/bridge-rules-a4.pdf)
+- 1-up: [letter](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/bridge/bridge-rules-1up.pdf) or [a4](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/bridge/bridge-rules-1up-a4.pdf)
+
+### MiniBridge
+MiniBridge is a simplified form of *contract bridge*. It has no bidding to focus on learning high-card points and card play.
 
 - 4-up: [letter](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/minibridge/minibridge-rules.pdf) or [a4](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/minibridge/minibridge-rules-a4.pdf)
 - 1-up: [letter](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/minibridge/minibridge-rules-1up.pdf) or [a4](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/minibridge/minibridge-rules-1up-a4.pdf)

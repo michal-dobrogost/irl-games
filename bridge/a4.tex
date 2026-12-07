@@ -1,0 +1,11 @@
+% MiniBridge reference cards, 4-up double-sided, A4.
+% Build: pdflatex a4.tex   (run twice so the cut lines settle)
+\documentclass{article}
+\usepackage[a4paper,margin=0pt]{geometry}
+\newcommand{\cardscale}{95}  % A4 cells are narrower: shrink contents slightly so they fit
+\input{common}
+
+\begin{document}
+\raggedright
+\minibridgerules
+\end{document}
