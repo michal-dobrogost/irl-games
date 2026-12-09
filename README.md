@@ -39,3 +39,9 @@ Makao is printed on the back of the Thousand card; see the [Thousand](#thousand)
 
 ## Building
 Each directory has its own scripts: build the PDFs with `./build.sh` and remove LaTeX intermediate files with `./clean.sh`.
+
+## TODO
+
+[The Mind](https://en.wikipedia.org/wiki/The_Mind_(card_game))
+[The Crew](https://en.wikipedia.org/wiki/The_Crew_(card_game))
+[Arcs](https://boardgamegeek.com/boardgame/359871/arcs)
