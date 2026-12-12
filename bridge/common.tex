@@ -24,7 +24,7 @@
 \usepackage[super]{nth}
 \usepackage{url}\urlstyle{sf}
 \usepackage{tikz}
-\usetikzlibrary{calc}
+\usetikzlibrary{calc,decorations.pathreplacing}% pathreplacing: the brace before "new" in the major responses
 \usepackage[hidelinks,bookmarks=false]{hyperref}
 \renewcommand{\familydefault}{\sfdefault}
 \pagestyle{empty}
@@ -42,7 +42,8 @@
 % -------------------
 
 % colors
-\definecolor{mygray}{gray}{0.66}
+\definecolor{slamgray}{gray}{0.5}
+\definecolor{suitlengray}{gray}{0.5}% the minimum (3) of a 3/4+ suit length in the takeout double
 % bid colours for the bidding chart (see \colorkey on side B): the full-strength
 % colours, then the light tints actually used (\bidtint% colour, the rest white)
 \definecolor{bidnonforcingfull}{HTML}{C4BD8C}% non-forcing: greyish khaki yellow, a duller relative of invite
@@ -52,7 +53,7 @@
 \definecolor{bidsignofffull}{HTML}{E5483A}% signoff: red
 \definecolor{bidconventionfull}{HTML}{4A90D9}% conventional: blue
 \newcommand{\bidtint}{20}% tint strength: % of full colour mixed with white (100 = full colour)
-\colorlet{bidnonforcing}{bidnonforcingfull!\bidtint!white}
+\colorlet{bidnonforcing}{bidnonforcingfull!\bidtint!white!94!black}% darkened with black, not more colour, so it keeps its hue and stays as far from yellow
 \colorlet{bidforcing}{bidforcingfull!\bidtint!white}
 \colorlet{bidgame}{bidgamefull!\bidtint!white}
 \colorlet{bidinvite}{bidinvitefull!\bidtint!white}
@@ -86,6 +87,18 @@
   \end{tikzpicture}%
   \fi}
 
+% Double / redouble calls: one or two drawn black Xs, bold strokes as tall as a
+% capital letter, sitting on the baseline. #1 = number of Xs.
+\newcommand{\callX}[1]{\settoheight{\suitht}{X}%
+  \begin{tikzpicture}[baseline=0pt,x=\suitht,y=\suitht]
+    \foreach \i in {1,...,#1}{
+      \draw[line width=0.2\suitht,line cap=round]
+        (1.05*\i-0.95,0.08) -- ++(0.75,0.84) (1.05*\i-0.95,0.92) -- ++(0.75,-0.84);}
+    \path (0,0) (1.05*#1-0.15,1);% bounding box: a little side bearing
+  \end{tikzpicture}}
+\newcommand{\dblX}{\callX{1}}
+\newcommand{\dblXX}{\callX{2}}
+
 % Option 1: a digit in white on a large suit symbol. #1 = pifont \ding code,
 % #2 = colour, #3 = digit, #4 = height of the digit centre as a fraction of the
 % symbol height (the lobes of each suit sit differently).
@@ -114,6 +127,31 @@
     \fill (0.93,0.42) arc[start angle=180,end angle=360,radius=0.15];% right pan
   \end{tikzpicture}}
 
+% crown icon (a good suit): an outlined three-pointed crown, white inside, with a
+% band across the bottom and a ball on each point; as tall as an "l" and sitting
+% on the baseline, drawn like \balance
+\newcommand{\crown}{\settoheight{\suitht}{l}%
+  \begin{tikzpicture}[baseline=0pt,x=\suitht,y=\suitht,line width=0.09\suitht,line join=round,line cap=round]
+    \filldraw[fill=white] (0.1,0.045) -- (0.03,0.72) -- (0.32,0.42) -- (0.55,0.8) -- (0.78,0.42) -- (1.07,0.72) -- (1,0.045) -- cycle;% outline
+    \draw (0.08,0.25) -- (1.02,0.25);% band
+    \foreach \x/\y in {0.03/0.8,0.55/0.89,1.07/0.8} \fill (\x,\y) circle[radius=0.09];% balls on the points
+  \end{tikzpicture}}
+
+% unbalanced: the balance icon tipped, its beam turned 22 degrees about the post
+% so the left pan rides up and the right pan hangs low (pans still hang straight down)
+\newcommand{\unbalance}{\settoheight{\suitht}{l}%
+  \begin{tikzpicture}[baseline=0pt,x=\suitht,y=\suitht,line width=0.35pt,line cap=round]
+    \draw (0.3,0) -- (0.9,0);% foot
+    \draw (0.6,0) -- (0.6,0.88);% post
+    \fill (0.6,0.92) circle[radius=0.07];% knob
+    \draw (0.6,0.8) ++(158:0.6) -- ++(-22:1.2);% beam
+    \path (0.6,0.8) ++(158:0.48) coordinate (L) (0.6,0.8) ++(-22:0.48) coordinate (R);% string tops
+    \draw (L) -- ++(-0.12,-0.38) (L) -- ++(0.12,-0.38);% left strings
+    \draw (R) -- ++(-0.12,-0.38) (R) -- ++(0.12,-0.38);% right strings
+    \fill (L) ++(-0.15,-0.38) arc[start angle=180,end angle=360,radius=0.15];% left pan
+    \fill (R) ++(-0.15,-0.38) arc[start angle=180,end angle=360,radius=0.15];% right pan
+  \end{tikzpicture}}
+
 % Suit letters to symbols: s h d c (or S H D C) become \Spade \Heart
 % \Diamondsuit \Club, any other character is printed as is.
 % \suitletters{shd} gives the three symbols.
@@ -132,9 +170,9 @@
 % 2NT, 3NT) and 3 rules.
 \newcommand{\stayman}{%
   \begin{tikzpicture}[overlay,baseline=0pt]
-    \draw[->,line width=0.4pt] (2.5pt,0.3em) -- (17.2pt,0.3em);% ends just short of the table
-    % x = 19.2pt: equal space to the 1NT table on the left and the colour key on the right
-    \node[anchor=south west,inner sep=0pt] (stayman) at (19.2pt,
+    \draw[->,line width=0.4pt] (2.5pt,0.3em) -- (17.8pt,0.3em);% ends just short of the table
+    % x = 19.8pt: equal space to the 1NT table on the left and the colour key on the right
+    \node[anchor=south west,inner sep=0pt] (stayman) at (19.8pt,
         -\dimexpr\dp\strutbox+4\ht\strutbox+4\dp\strutbox+3\arrayrulewidth\relax)
       {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
        \begin{tabular}[b]{|l|l|}
@@ -150,20 +188,13 @@
          \suitlen{sh}{0}{3} & \cellcolor{bidconvention}\bid{2D} \\
          \hline
        \end{tabular}};
-    % footnote for the "new" bids in the 1S table, centred in the open space bounded
+    % rule-of-20 note, right-aligned in the open space bounded
     % by the 1NT table, the 1S table, the bottom of the 1D table and the top of the
     % Stayman table (the shifts were measured from the render, so re-check if those tables move)
-    \node[anchor=center,inner sep=0pt,align=right,font=\fontsize{7}{8.4}\selectfont] at ([xshift=9.8pt,yshift=14.4pt]stayman.north west)
-      {\newnote{}new\\suit};
+    \node[anchor=center,inner sep=0pt,align=left,font=\fontsize{7}{8.4}\selectfont] at ([xshift=11.9pt,yshift=12.6pt]stayman.north west)
+      {open 12 if\\rule of 20};
   \end{tikzpicture}}
 % mark on the "new" bids in the 1S table, explained under the 1D table
-% next in the footnote-mark series after side A's *, dagger, double dagger.
-% \newmark: the mark in a table cell, linking to the note; \newmarkfirst also holds
-% the target the note links back to (use it once); \newnote: the mark in the note
-% (\markname, \cardside and \raisedtarget are defined with the side A marks below)
-\newcommand{\newmark}{\hyperlink{\markname{\cardside}{newsuit}}{$^\S$}}
-\newcommand{\newmarkfirst}{\raisedtarget{\markname{\cardside}{newsuitmark}}\newmark}
-\newcommand{\newnote}{\raisedtarget{\markname{\cardside}{newsuit}}\hyperlink{\markname{\cardside}{newsuitmark}}{$^\S$}}
 % Colour key for the bidding chart: a one-column table, each bid type on its colour.
 \newcommand{\colorkey}{%
   {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
@@ -192,11 +223,14 @@
 %   \suitlen{s}{5}{5}   exactly 5 spades
 % Uses text-font digits (not math) so they match the Helvetica body.
 % When min and max are equal (an exact length) only the subscript is shown.
+\newsavebox{\slmin}\newsavebox{\slmax}\newlength{\slwd}
 \newcommand{\suitlen}[3]{\suitletters{#1}%
-  \ifnum\pdfstrcmp{#2}{#3}=0 \else
-  \makebox[0pt][l]{\raisebox{0.75ex}{\tiny
-  \if\relax\detokenize{#3}\relax +\else #3\fi}}\fi
-  \raisebox{-0.35ex}{\tiny #2}}
+  \sbox{\slmin}{\raisebox{-0.35ex}{\tiny #2}}%
+  \ifnum\pdfstrcmp{\detokenize{#2}}{\detokenize{#3}}=0 \usebox{\slmin}\else% compare unexpanded, so #3 can hold formatting like \textbf
+  \sbox{\slmax}{\raisebox{0.75ex}{\tiny\if\relax\detokenize{#3}\relax +\else #3\fi}}%
+  % stacked: as wide as the wider of the two, so a long max like 4+ doesn't overhang
+  \setlength{\slwd}{\wd\slmin}\ifdim\wd\slmax>\slwd \setlength{\slwd}{\wd\slmax}\fi
+  \makebox[\slwd][l]{\rlap{\usebox{\slmax}}\usebox{\slmin}}\fi}
 % Option 4: count with the suit as a superscript: \suitplus{5+}{\Spade}
 \newcommand{\suitplus}[2]{#1\textsuperscript{#2}}
 
@@ -218,7 +252,22 @@
 \setlength{\cellh}{0.5\paperheight}
 
 % optional note pinned to the bottom of a card side
-\newcommand{\cardfooter}[1][]{\vspace{0.33\baselineskip}\vfill#1\vspace*{-14pt}}% negative space lets the notes sit into the bottom margin, closer to the cut than to the text above
+\newcommand{\cardfooter}[1][]{\vfill#1\vspace*{-7.5pt}}% negative space lets the notes sit into the bottom margin, closer to the cut than to the text above
+
+\newlength{\tablegap}\setlength{\tablegap}{1.8pt}% space between the small tables of the Opp. 1C block: the first line's \hfill gaps come out at about this, and line 2 and the gap between the lines match it
+% Connectors between the small tables of the Opp. 1D block, at the height of the
+% middle of the row (\connY below the baseline, set in the block): \connline is a
+% plain line for alternatives that stretches like \hfill; \connarrow is a triangle
+% for the next call, its base on one box and its tip on the next (a fixed gap of
+% \connhead). \connV is the gap between the lines, filled by a downward triangle.
+\newlength{\connY}\newlength{\connV}\newlength{\connhead}
+\setlength{\connhead}{2.6pt}% triangle length, box to box
+\setlength{\connV}{\connhead}
+\newlength{\connbase}\setlength{\connbase}{3.2pt}% triangle base
+\newsavebox{\oppbox}
+\newcommand{\connrule}{\leaders\vrule height\dimexpr-\connY+0.2pt\relax depth\dimexpr\connY+0.2pt\relax}
+\newcommand{\connline}{\connrule\hfill}
+\newcommand{\connarrow}{\tikz[baseline=0pt]{\fill (0,-\connY+0.5\connbase) -- (\connhead,-\connY) -- (0,-\connY-0.5\connbase) -- cycle;}}
 
 % point ranges in the bidding table, padded so the numbers line up in a column:
 % \ptrange{5}{10} gives " 5–10", \ptrange{6}{9} gives " 6–9 " (the second number
@@ -238,18 +287,22 @@
 \newcommand{\raisedtarget}[1]{\raisebox{20pt}[0pt][0pt]{\hypertarget{#1}{}}}
 \newcommand{\cardside}{A}\newcommand{\othercardside}{B}
 \newcommand{\markname}[2]{#1-\arabic{cardcopy}-#2}
-\newcommand{\starmark}{\hyperlink{\markname{\cardside}{star}}{$^*$}}
-\newcommand{\startarget}{\raisedtarget{\markname{\cardside}{star}}$^*$}
+\newcommand{\starmark}{\hyperlink{\markname{\cardside}{star}}{$^\ddagger$}}% the double footnote
+\newcommand{\startarget}{\raisedtarget{\markname{\cardside}{star}}$^\ddagger$}
 \newcommand{\daggermark}{\hyperlink{\markname{\cardside}{dagger}}{$^\dagger$}}
 \newcommand{\daggertarget}{\raisedtarget{\markname{\cardside}{dagger}}$^\dagger$}
-\newcommand{\ddaggermark}{\raisedtarget{\markname{\cardside}{ddagger}}\hyperlink{\markname{\othercardside}{ddagger}}{$^\ddagger$}}
+\newcommand{\ddaggermark}{\raisedtarget{\markname{\cardside}{ddagger}}\hyperlink{\markname{\othercardside}{ddagger}}{$^\S$}}% Value / Hand Valuation Points cross-link
 
 % ---------- SIDE B: SCORING ----------
 \newcommand{\sideB}{%
   \renewcommand{\cardside}{B}\renewcommand{\othercardside}{A}%
   \raggedright
   % tighter gaps than side A so the stacked response tables fit above the cut
-  \renewcommand{\gap}{\vspace{0.35\baselineskip}}%
+  \renewcommand{\gap}{\vspace{0.15\baselineskip}}%
+  \renewcommand{\titlegap}{\vspace{0.2\baselineskip}}% tighter than side A, to make room for the advancer rows
+  % start 4pt into the top margin: with the tighter gaps this keeps the bottom
+  % row ~13pt above the cut, clear of a printer's unprintable edge (~12pt)
+  \vspace*{-4pt}%
   \cardtitle{Bridge Guide}
 
   \textbf{Hand Valuation Points (P)\ddaggermark}\gap
@@ -257,7 +310,7 @@
   % Hand value table. The right-hand cell of each row is a nested table whose
   % columns split the same width evenly: 4 high cards, 3 short-suit holdings.
   % label column width, shared with the bidding table so the two line up
-  \settowidth{\dimen2}{Short suit w/ 8+ card fit (S)}% fits the longest label on one line
+  \settowidth{\dimen2}{Ruff points, 8+ card fit (R)}% exactly the longest label, so the right-hand cells get the rest
   \edef\hvlab{\the\dimen2}%
   {\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.05}%
   \setlength{\dimen4}{\dimexpr\linewidth-\dimen2-2\tabcolsep-3\arrayrulewidth\relax}% right-hand cell width
@@ -265,14 +318,14 @@
   \edef\hvthree{\the\dimexpr(\dimen4-4\tabcolsep-2\arrayrulewidth)/3\relax}%
   \begin{tabular}{|>{\raggedright\arraybackslash}p{\hvlab}|@{}l@{}|}
     \hline
-    High card points (H) &
+    High card points (V) &
       \begin{tabular}[t]{@{}*{3}{>{\centering\arraybackslash}p{\hvfour}|}>{\centering\arraybackslash}p{\hvfour}@{}}
         A~\textbf{4} & K~\textbf{3} & Q~\textbf{2} & J~\textbf{1}
       \end{tabular} \\
     \hline
-    Long suit points (L) & \hspace{\tabcolsep}\textbf{+1} per card beyond 4 (6-card suit = +2) \\
+    Long suit points (L) & \makebox[\dimen4]{\textbf{+1} per card beyond 4 (\suit{6} = 6-card suit = +2)} \\% centred in the full cell width, so it never widens the table
     \hline
-    Short suit, 8+ card fit (S) &
+    Ruff points, 8+ card fit (R) &
       % "void" is short, so it lends 10pt to the two longer cells
       \begin{tabular}[t]{@{}>{\centering\arraybackslash}p{\dimexpr\hvthree-10pt}|*{1}{>{\centering\arraybackslash}p{\dimexpr\hvthree+5pt}|}>{\centering\arraybackslash}p{\dimexpr\hvthree+5pt}@{}}
         \suit{0}\,void~\textbf{5} & \suit{1}\,singleton~\textbf{3} & \suit{2}\,doubleton~\textbf{1}
@@ -285,27 +338,31 @@
 
   % opening bids: Points, Shape and Bid sized to their longest entries; the
   % Comment column takes the rest of the line so the table is full width
-  {\setlength{\tabcolsep}{1.7pt}\renewcommand{\arraystretch}{1.0}% tighter rows so the response tables clear the cut; 1.7pt padding is the most that keeps the longest note (2 of AKQ or 3 of AKQJT) on one line
-  \settowidth{\dimen6}{12--21 LH}%
+  {\setlength{\tabcolsep}{1.8pt}\renewcommand{\arraystretch}{1.0}% tighter rows so the response tables clear the cut; 1.8pt padding is the most that keeps the longest note (bid longer, 4-4+ D 3-3 C) on one line
+  \settowidth{\dimen6}{12--21 LV}% the widest points entry
   \settowidth{\dimen8}{good 6(7+) card suit}%
   \settowidth{\dimen0}{\suitlen{sh}{5}{+} (5+ card major)}\ifdim\dimen0>\dimen8 \dimen8=\dimen0 \fi
   \settowidth{\dimen0}{\suitlen{dc}{3}{+} (3+ card minor)}\ifdim\dimen0>\dimen8 \dimen8=\dimen0 \fi
+  \newcommand{\ntshape}{\balance{} (bal.)~|~\balance{}\,20--21 V}% 1NT | 2NT shape
+  \settowidth{\dimen0}{\ntshape}\ifdim\dimen0>\dimen8 \dimen8=\dimen0 \fi
   \settowidth{\dimen2}{Opening bid}%
   \settowidth{\dimen0}{\bid{2(3+)SHD(C)}}\ifdim\dimen0>\dimen2 \dimen2=\dimen0 \fi
   \begin{tabular}{|>{\raggedright\arraybackslash}p{\dimen6}|>{\raggedright\arraybackslash}p{\dimen8}|>{\raggedright\arraybackslash}p{\dimen2}|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-\dimen6-\dimen8-\dimen2-8\tabcolsep-5\arrayrulewidth\relax}|}
     \hline
     Points & Shape & Opening bid & Note\\
     \hline
-    \ptrange{15}{17} H & \multirow{2}{=}{\balance{} (balanced)} & \cellcolor{bidnonforcing}\bid{1NT} & \multirow{2}{=}{no \suit{0} or \suit{1}, one max \suit{2}} \\
-    \ptrange{20}{21} H & & \cellcolor{bidnonforcing}\bid{2NT} & \\
+    % 1NT and 2NT on one line: the 2NT point range goes in the Shape cell, after a "|"
+    % that pairs it with the "| 2NT" in the bid cell (as in the response tables)
+    \ptrange{15}{17} V & \ntshape & \cellcolor{bidnonforcing}\bid{1NT}~|~\bid{2NT} & no \suit{0} or \suit{1}, one max \suit{2} \\
     \hline
-    \ptrange{13}{21} LH & \suitlen{sh}{5}{+} (5+ card major) & \cellcolor{bidnonforcing}\bid{1SH} & bid longer suit, tied: \Spade{} \\
+    \ptrange{12}{21} LV & \suitlen{sh}{5}{+} (5+ card major) & \cellcolor{bidnonforcing}\bid{1SH} & bid longer suit, tied: \Spade{} \\
     \hline
-    \ptrange{13}{21} LH & \suitlen{dc}{3}{+} (3+ card minor) & \cellcolor{bidnonforcing}\bid{1DC} & bid longer, 4-4+ \Diamondsuit{} 3-3 \Club{} \\
+    \ptrange{12}{21} LV & \suitlen{dc}{3}{+} (3+ card minor) & \cellcolor{bidnonforcing}\bid{1DC} & bid longer, 4-4+ \Diamondsuit{} 3-3 \Club{} \\
     \hline
-    \ptrange{5}{10} H & good 6(7+) card suit & \cellcolor{bidnonforcing}\bid{2(3+)SHD(C)} & 2 of AKQ or 3 of AKQJT \\
+    \ptrange{5}{10} V & good 6(7+) card suit & \cellcolor{bidnonforcing}\bid{2(3+)SHD(C)} & 2/AKQ or 3/AKQJT (\crown{}) \\
     \hline
-    \ptplus{22} LH & any & \cellcolor{bidconvention}\bid{2C} & may have zero \Club{}s\\
+    % 22+ and the balance symbol fill the width of a \ptrange, so the V lines up with the other rows' V
+    \mbox{\makebox[\widthof{\ptrange{00}{00}}][l]{\ptnum{22}+\,\balance{}} V} & or 8.5 trick \unbalance{} hand & \cellcolor{bidconvention}\bid{2C} & may have zero \Club{}s\\
     \hline
   \end{tabular}} \\
   \gap
@@ -313,7 +370,7 @@
 
   % The response tables are [t]-aligned and start with \hline, so their top rule
   % sits on the next baseline, a full line below the text. Pull them back up.
-  \vspace{-0.45\baselineskip}
+  \vspace{-0.62\baselineskip}
   % responses to partner's opening, side by side: 1NT on the left, 1 of a suit on the right
   % (1.6pt padding so both fit on one line; the 1NT table width also sets where the Stayman table starts)
   % (the 1 of suit table starts as a copy of the 1NT one)
@@ -324,32 +381,32 @@
     \hline
     \multicolumn{2}{|l|}{\bid{1d} (\bid{1c}) responses} & bid \\
     \hline
-    \ptplus{6} LH   & \suitlen{sh}{4}{+} (\suitlen{d}{4}{+}) & \cellcolor{bidforcing}\bid{1sh} (\bid{1d}) \\
+    \ptplus{6} LV   & \suitlen{sh}{4}{+} (\suitlen{d}{4}{+}) & \cellcolor{bidforcing}\bid{1sh} (\bid{1d}) \\
     \hline
-    \ptrange{6}{10} H   & & \cellcolor{bidnonforcing}\bid{1NT} \\
-    \ptrange{11}{12} H  & \suitlen{sh}{0}{3} \balance{} & \cellcolor{bidinvite}\bid{2NT} \\
-    \ptrange{13}{15} H  & & \cellcolor{bidsignoff}\bid{3NT} \\
+    \ptrange{6}{10} V   & & \cellcolor{bidnonforcing}\bid{1NT} \\
+    \ptrange{11}{12} V  & \suitlen{sh}{0}{3} \balance{} & \cellcolor{bidinvite}\bid{2NT} \\
+    \ptrange{13}{15} V  & & \cellcolor{bidsignoff}\bid{3NT} \\
     \hline
-    \ptrange{6}{9} SH   & \multirow{2}{*}{\suitlen{sh}{0}{3} \suitlen{d}{4}{+} (\suitlen{c}{5}{+})} & \cellcolor{bidnonforcing}\bid{2d} (\bid{2c}) \\
-    \ptrange{10}{11} SH & & \cellcolor{bidinvite}\bid{3d} (\bid{3c}) \\
+    \ptrange{6}{10} RV  & \suitlen{sh}{0}{3} \suitlen{d}{4}{+} (\suitlen{c}{5}{+}) & \cellcolor{bidnonforcing}\bid{2d} (\bid{2c}) \\
+    \ptrange{10}{12} RV & \suitlen{sh}{0}{3} \suitlen{d}{5}{+} (\suitlen{c}{5}{+}) & \cellcolor{bidinvite}\bid{3d} (\bid{3c}) \\% the jump raise needs 5+ diamonds
     \hline
-    \ptplus{10} LH   & \suitlen{sh}{0}{3} \suitlen{c}{4}{+} & \cellcolor{bidforcing}\bid{2c} \\
+    \ptplus{10} LV   & \suitlen{sh}{0}{3} \suitlen{c}{4}{+} & \cellcolor{bidforcing}\bid{2c} \\
     \hline
-  \end{tabular} \\[2pt]
+  \end{tabular} \\\noalign{\vskip-4pt}% gap to the 1NT table: matched to the other gaps between the response tables
   {\setlength{\tabcolsep}{3pt}% more padding than the tables above; limited by the Stayman table reaching the colour key
   \begin{tabular}[t]{|l|l|l|}
     \hline
     \multicolumn{2}{|l|}{1NT responses} & bid \\
     \hline
-    \ptrange{0}{7} LH & \suitlen{shd}{5}{} & \cellcolor{bidsignoff}\bid{2SHD} \\
+    \ptrange{0}{7} LV & \suitlen{shd}{5}{} & \cellcolor{bidsignoff}\bid{2SHD} \\
     \hline
-    \ptplus{8} LH & \suitlen{sh}{4}{4} & \cellcolor{bidconvention}\bid{2C}\stayman \\
+    \ptplus{8} LV & \suitlen{sh}{4}{4} & \cellcolor{bidconvention}\bid{2C}\stayman \\
     \hline
-    \multirow{2}{*}{\ptplus{10} LH} & \suitlen{sh}{5}{5} & \cellcolor{bidforcing}\bid{3SH} \\
+    \multirow{2}{*}{\ptplus{10} LV} & \suitlen{sh}{5}{5} & \cellcolor{bidforcing}\bid{3SH} \\
     & \suitlen{sh}{6}{+} & \cellcolor{bidsignoff}\bid{4SH} \\
     \hline
-    \ptrange{8}{9} LH & \multirow{2}{*}{\begin{tabular}{@{}l@{}}$\approx$\,\balance{}\end{tabular}} & \cellcolor{bidinvite}\bid{2NT} \\
-    \ptrange{10}{15} LH & & \cellcolor{bidsignoff}\bid{3NT} \\
+    \ptrange{8}{9} LV & \multirow{2}{*}{\begin{tabular}{@{}l@{}}$\approx$\,\balance{}\end{tabular}} & \cellcolor{bidinvite}\bid{2NT} \\
+    \ptrange{10}{15} LV & & \cellcolor{bidsignoff}\bid{3NT} \\
     %\cline{1-1}\cline{3-3}
     %18--19 H & & \bid{6NT} \\
     \hline
@@ -361,24 +418,35 @@
     \hline
     \multicolumn{2}{|l|}{1\Spade{} (1\Heart{}) responses} & bid \\
     \hline
-    \ptrange{0}{7} H & \begin{tabular}[t]{@{}l@{}}\suitlen{s}{5}{},\,\suit{0} or \suit{1}\end{tabular} & \cellcolor{bidsignoff}\bid{4S} \\
+    \ptrange{0}{7} V & \begin{tabular}[t]{@{}l@{}}\suitlen{s}{5}{},\,\suit{0} or \suit{1}\end{tabular} & \cellcolor{bidsignoff}\bid{4S} \\
     \hline
-    \ptrange{6}{9} SH   & \suitlen{s}{3}{}                     & \cellcolor{bidnonforcing}\bid{2S} \\
-    \ptrange{10}{11} SH & \suitlen{s}{4}{}\,|\,\suitlen{s}{3}{3} & \cellcolor{bidinvite}\bid{3S}\,|\,{\setlength{\fboxsep}{0pt}\colorbox{bidforcing}{\strut new\newmarkfirst$\rightarrow$\,}\colorbox{bidinvite}{\strut\bid{3s}}} \\
-    \ptrange{12}{15} SH & \suitlen{s}{3}{}                     & \cellcolor{bidforcing}new\newmark$\rightarrow$\,{\setlength{\fboxsep}{0pt}%
+    \ptrange{6}{10} RV  & \suitlen{s}{3}{}                     & \cellcolor{bidnonforcing}\bid{2S} \\
+    \ptrange{10}{12} RV & \suitlen{s}{4}{}\,|\,\suitlen{s}{3}{3} & \cellcolor{bidinvite}\bid{3S}\,|\,{\setlength{\fboxsep}{0pt}\colorbox{bidforcing}{\strut new\,$\rightarrow$\,}\colorbox{bidinvite}{\strut\bid{3s}}} \\
+    \ptrange{12}{15} RV & \suitlen{s}{3}{}                     & \cellcolor{bidforcing}new\,$\rightarrow$\,{\setlength{\fboxsep}{0pt}%
       % red from the 4S to the right edge of the cell: the column is as wide as the
       % 10-11 row's bid, so fill the rest of that width plus the cell padding
-      \settowidth{\dimen0}{\bid{3S}\,|\,new\newmark$\rightarrow$\,\bid{4s}}%
-      \settowidth{\dimen2}{new\newmark$\rightarrow$\,}%
+      \settowidth{\dimen0}{\bid{3S}\,|\,new\,$\rightarrow$\,\bid{4s}}%
+      \settowidth{\dimen2}{new\,$\rightarrow$\,}%
       \colorbox{bidsignoff}{\strut\makebox[\dimexpr\dimen0-\dimen2+\tabcolsep\relax][l]{\bid{4s}}}\hspace{-\tabcolsep}} \\
     \hline
-    \ptplus{6} LH & (\suitlen{s}{4}{+}) & \cellcolor{bidforcing}(\bid{1s}) \\
-    \ptplus{10} LH & \suitlen{h}{5}{+} | \suitlen{dc}{4}{+} & \cellcolor{bidforcing}\bid{2h} | \bid{2dc} \\
+    \ptplus{6} LV & (\suitlen{s}{4}{+}) & \cellcolor{bidforcing}(\bid{1s}) \\
+    % "new" (new suits) stacked letter by letter at the right end of the bid cells of
+    % these two rows: the cell is filled to the column width (set by the 3S | new -> 3S
+    % row) and the stack is raised so it is centred on the line between the two rows
+    \ptplus{10} LV & \suitlen{h}{5}{+} | \suitlen{dc}{4}{+} & \cellcolor{bidforcing}%
+      \settowidth{\dimen0}{\bid{3S}\,|\,new\,$\rightarrow$\,\bid{3s}}%
+      \sbox0{\footnotesize\vbox{\offinterlineskip\halign{\hfil##\hfil\cr n\cr\noalign{\kern1pt}e\cr\noalign{\kern1pt}w\cr}}}%
+      % a } brace over both rows (less 1.5pt at each end), centred the same way
+      \sbox2{\tikz{\draw[line width=0.5pt,decorate,decoration={brace,amplitude=2.5pt}]
+        (0,\dimexpr2\ht\strutbox+2\dp\strutbox-3pt\relax) -- (0,0);}}%
+      \makebox[\dimen0][l]{\bid{2h} | \bid{2dc}\hfill
+        \raisebox{\dimexpr\ht\strutbox-0.5\ht2+0.5\dp2\relax}[0pt][0pt]{\usebox2}\kern0.5pt
+        \raisebox{\dimexpr\ht\strutbox-0.5\ht0+0.5\dp0\relax}[0pt][0pt]{\usebox0}} \\
     \hline
-    \ptrange{13}{15} H & \multirow{2}{*}{\suitlen{s}{0}{2}, \balance{}} & \cellcolor{bidsignoff}\bid{3NT} \\
-    \ptrange{11}{12} H & & \cellcolor{bidinvite}\bid{2NT} \\
+    \ptrange{13}{15} V & \multirow{2}{*}{\suitlen{s}{0}{2}, \balance{}} & \cellcolor{bidsignoff}\bid{3NT} \\
+    \ptrange{11}{12} V & & \cellcolor{bidinvite}\bid{2NT} \\
     \hline
-    \ptrange{6}{10} H & any & \cellcolor{bidnonforcing}\bid{1NT} \\
+    \ptrange{6}{10} V & any & \cellcolor{bidnonforcing}\bid{1NT} \\
     \hline
   \end{tabular}}
 
@@ -388,6 +456,76 @@
   \nointerlineskip
   \noindent\makebox[\linewidth][r]{\sbox0{\colorkey}\raisebox{\dp0}[0pt][0pt]{\usebox0}}
 
+  % competitive bidding: what to do when an opponent opened 1D before you.
+  % Under the tables: [t] puts the top rule on the baseline, so with no interline
+  % glue it starts at the bottom of the left-hand column (the 1NT table); then 2pt
+  % of space, the same as between the 1D and 1NT tables
+  \nointerlineskip\vspace{2.9pt}% matched to the gaps between the response tables
+  % two lines of one-row tables: line 1 spread to the full width by \hfill, line 2
+  % packed from the left with \tablegap between them and below line 1.
+  % Line 1: who opened, the overcall, the takeout double (each as points, shape and
+  % bid; point ranges unpadded to fit). Line 2, a small gap below: partner's
+  % overcall, then the advancer's raises of it by point count: preemptive jumps, simple, cuebid.
+  % Connectors: a plain line joins alternatives (the boxes of one line), a triangle
+  % marks the next call (Opp. -> your overcall, Opp. -> Part. below it, Part. ->
+  % your advance). Both lines are spread to the full width by \hfill, so all the
+  % gaps of a line come out equal.
+  {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}% same padding as the response tables; the rest of the width goes to the gaps
+  % \connY: depth of the middle of a one-row [t] table below its baseline (= its top rule)
+  \setlength{\connY}{\arrayrulewidth+0.5\ht\strutbox+0.5\dp\strutbox}%
+  \sbox{\oppbox}{\begin{tabular}[t]{|l|}
+    \hline
+    Opp.\bid{1D} \\
+    \hline
+  \end{tabular}}%
+  \noindent\usebox{\oppbox}\connarrow
+  \setlength{\tabcolsep}{1.4pt}% lines 1 and 2: a little less padding so the double's three 3/4+ suits and the new-suit box fit
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    8--17LV & \suitlen{SH}{5}{+} & \cellcolor{bidnonforcing}\bid{1SH} \\% a major at the 1 level
+    \hline
+  \end{tabular}\connline
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    12+RV & \suitlen{d}{0}{1}\,\suitlen{s}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{h}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{c}{\textcolor{suitlengray}{3}}{\textbf{4+}} & \cellcolor{bidforcing}\dblX \\
+    \hline
+  \end{tabular}\connline
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    12--17LV & \crown{}\suitlen{C}{5}{+} & \cellcolor{bidnonforcing}\bid{2C} \\% clubs (good suit) at the 2 level
+    \hline
+  \end{tabular}\par
+  % triangle down from the middle of the Opp. box to the Part. box
+  \nointerlineskip\moveright0.5\wd\oppbox\hbox{\tikz[overlay]{%
+    \fill (-0.5\connbase,0) -- (0.5\connbase,0) -- (0,-\connV) -- cycle;}}%
+  \nointerlineskip\vspace{\connV}
+  \noindent\begin{tabular}[t]{|l|}
+    \hline
+    Part.\bid{1S} \\% partner overcalled 1S (the example for the advances)
+    \hline
+  \end{tabular}\connarrow
+  \begin{tabular}[t]{|l|l|l|}% preemptive jump raises, by trump length (good suit): 3S with 4, 4S with 5+
+    \hline
+    4--7RV & \crown{}\,\suitlen{s}{4}{4}|\suitlen{s}{5}{+} & \cellcolor{bidsignoff}\bid{3}|\bid{4S} \\
+    \hline
+  \end{tabular}\connline
+  \begin{tabular}[t]{|l|l|l|}% simple raise
+    \hline
+    6--10RV & \suitlen{s}{3}{+} & \cellcolor{bidnonforcing}\bid{2S} \\
+    \hline
+  \end{tabular}\connline
+  \begin{tabular}[t]{|l|l|l|}% cuebid raise in opener's suit: invitational or better
+    \hline
+    11+RV & \suitlen{s}{3}{+} & \cellcolor{bidforcing}\bid{2D} \\
+    \hline
+  \end{tabular}\connline
+  \begin{tabular}[t]{|l|l|}% own suit: a new suit at the 2 level (good 5+ suit), non-forcing
+    \hline
+    % the suit is the bid's, so the shape is only a good 5+ card suit
+    \crown{}\suitlen{}{5}{+} & \cellcolor{bidnonforcing}\bid{2HC} \\
+    \hline
+  \end{tabular}\par}
+
   \cardfooter
 }
 
@@ -396,7 +534,7 @@
   \renewcommand{\cardside}{A}\renewcommand{\othercardside}{B}%
   \renewcommand{\titlegap}{\vspace{0.4\baselineskip}}% tighter than side B so the footnotes clear the cut
   \cardtitle{Bridge Rules}
-  {\raggedright\begin{enumerate}[leftmargin=1.5em,itemsep=0.25\baselineskip,topsep=0pt,parsep=0pt]
+  {\raggedright\begin{enumerate}[leftmargin=1.5em,itemsep=0.2\baselineskip,topsep=0pt,parsep=0pt]
     \item \textbf{Deal} 13 cards each to 4 players on 2 teams. Partners sit opposite.
     \item \textbf{Bid} clockwise, dealer first: pass, or name a level (1–7) plus a trump
       suit or no trump (NT)\starmark. The level is the tricks needed beyond 6 (4\Heart{} =
@@ -422,10 +560,10 @@ higher suit: NT > \Spade{} > \Heart{} > \Diamondsuit{} > \Club{}.
   and are awarded all applicable bonuses \emph{based on the contract}:
   \smallgap
 
-  {\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{1.95pt}% narrower padding so the table fits the card
+  {\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{1.8pt}% narrower padding so the table fits the card (1.8pt: same table width as before "Vul" widened the Bonus header)
   \begin{tabular}{|l|l|l|l|l|l|}
     \hline
-    Type & Criteria & Strain & Value\ddaggermark & Level & Bonus (V\daggermark)\\
+    Type & Criteria & Strain & Value\ddaggermark & Level & Bonus (Vul\daggermark)\\
     \hline
     Part-score & score $<$ 100 & any & --- & {\textbf{\footnotesize\textless{} game}} & \textbf{50} \\
     \hline
@@ -448,11 +586,11 @@ higher suit: NT > \Spade{} > \Heart{} > \Diamondsuit{} > \Club{}.
       \end{tabular}} &
       \textbf{300} (500)\\
     \hline
-    \color{mygray}Small slam & \color{mygray}level = 6 & \color{mygray}--- & \color{mygray}33+ P & \color{mygray}6 & \color{mygray}500 (750)\\
+    \color{slamgray}Small slam & \color{slamgray}level = 6 & \color{slamgray}--- & \color{slamgray}33+ P & \color{slamgray}6 & \color{slamgray}500 (750)\\
     \hline
-    \color{mygray}Grand slam & \color{mygray}level = 7 & \color{mygray}--- & \color{mygray}37+ P & \color{mygray}7 & \color{mygray}1000 (1500)\\
+    \color{slamgray}Grand slam & \color{slamgray}level = 7 & \color{slamgray}--- & \color{slamgray}37+ P & \color{slamgray}7 & \color{slamgray}1000 (1500)\\
     \hline
-    \color{mygray}Insult & \begin{tabular}[b]{@{}l|l@{}}\color{mygray}re & \color{mygray}doubled\end{tabular} & \color{mygray}--- & \color{mygray}--- & \color{mygray}--- & \begin{tabular}[b]{@{}l|l@{}}\color{mygray}100 & \color{mygray}50\end{tabular} \\
+    \color{slamgray}Insult & \begin{tabular}[b]{@{}l|l@{}}\color{slamgray}re & \color{slamgray}doubled\end{tabular} & \color{slamgray}--- & \color{slamgray}--- & \color{slamgray}--- & \begin{tabular}[b]{@{}l|l@{}}\color{slamgray}100 & \color{slamgray}50\end{tabular} \\
     \hline
   \end{tabular}}
 
@@ -461,9 +599,9 @@ higher suit: NT > \Spade{} > \Heart{} > \Diamondsuit{} > \Club{}.
 
 
 
-  \cardfooter[{\fontsize{6.4}{7.8}\selectfont\noindent\settowidth{\dimen0}{$^*$\,}\hangindent=\dimen0 \hangafter=1 % later lines line up with the text after the mark
-    \startarget\,\emph{Double} opponent's last bid: tricks $\times$2; overtricks 100; undertricks 100, 200, 200, then 300.
-    \\\emph{Redouble} opponent's last double: $\times$2 again. A new bid cancels (re)doubling.\par
+  \cardfooter[{\fontsize{6.4}{7.8}\selectfont\noindent\settowidth{\dimen0}{$^\ddagger$\,}\hangindent=\dimen0 \hangafter=1 % later lines line up with the text after the mark
+    \startarget\,\dblX: \emph{Double} opponent's last bid: tricks $\times$2; overtricks 100; undertricks 100, 200, 200, then 300.
+    \\\dblXX: \emph{Redouble} opponent's last double: $\times$2 again. A new bid cancels (re)doubling.\par
     \noindent\daggertarget\,\emph{Vulnerable} changes bonuses, undertricks \& (re)doubles: overtricks 200; undertricks 200, then 300.\par\smallskip}]
 }
 
