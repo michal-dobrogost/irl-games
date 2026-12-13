@@ -485,7 +485,10 @@
   \setlength{\tabcolsep}{1.4pt}% lines 1 and 2: a little less padding so the double's three 3/4+ suits and the new-suit box fit
   \begin{tabular}[t]{|l|l|l|}
     \hline
-    8--17LV & \suitlen{SH}{5}{+} & \cellcolor{bidnonforcing}\bid{1SH} \\% a major at the 1 level
+    % a small crown over the dash after the 8, taking no room (no width, no height):
+    % at the low end of the range the suit must be good. The dash is stretched 1.5x
+    % so the crown sits over its 8 end and reads as part of the 8
+    8\makebox[0pt][l]{\kern0.1pt\raisebox{0.85ex}[0pt][0pt]{\scalebox{0.5}{\crown{}}}}\scalebox{1.5}[1]{--}17LV & \suitlen{SH}{5}{+} & \cellcolor{bidnonforcing}\bid{1SH} \\% a major at the 1 level
     \hline
   \end{tabular}\connline
   \begin{tabular}[t]{|l|l|l|}
@@ -495,7 +498,7 @@
   \end{tabular}\connline
   \begin{tabular}[t]{|l|l|l|}
     \hline
-    12+RV & \suitlen{d}{0}{1}\,\suitlen{s}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{h}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{c}{\textcolor{suitlengray}{3}}{\textbf{4+}} & \cellcolor{bidforcing}\dblX \\
+    13+RV & \suitlen{d}{0}{1}\,\suitlen{s}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{h}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{c}{\textcolor{suitlengray}{3}}{\textbf{4+}} & \cellcolor{bidforcing}\dblX \\
     \hline
   \end{tabular}\par
   % triangle down from the middle of the Opp. box to the Part. box
@@ -504,28 +507,30 @@
   \nointerlineskip\vspace{\connV}
   \noindent\begin{tabular}[t]{|l|}
     \hline
-    Part.\bid{1S} \\% partner overcalled 1S (the example for the advances)
+    Part.\bid{1H} \\% partner overcalled 1H (the example for the advances)
     \hline
   \end{tabular}\connarrow
-  \begin{tabular}[t]{|l|l|l|}% preemptive jump raises, by trump length (good suit): 3S with 4, 4S with 5+
+  % raises with 3+ trumps, one box sharing the shape: simple raise 6-9 (partner usually
+  % passes), invitational jump 10-12 (partner passes a minimum overcall, bids 4H with a
+  % sound one), game 13+ (partner passes). Each bid on its own colour; the 4H colour
+  % runs on into the cell's right padding
+  \begin{tabular}[t]{|l|l|l|}
     \hline
-    4--7RV & \crown{}\,\suitlen{s}{4}{4}|\suitlen{s}{5}{+} & \cellcolor{bidsignoff}\bid{3}|\bid{4S} \\
-    \hline
-  \end{tabular}\connline
-  \begin{tabular}[t]{|l|l|l|}% simple raise
-    \hline
-    6--9RV & \suitlen{s}{3}{+} & \cellcolor{bidnonforcing}\bid{2S} \\
-    \hline
-  \end{tabular}\connline
-  \begin{tabular}[t]{|l|l|l|}% cuebid raise in opener's suit: invitational or better
-    \hline
-    11+RV & \suitlen{s}{3}{+} & \cellcolor{bidforcing}\bid{2D} \\
+    6--9|10--12|13+RV & \suitlen{h}{3}{+} & \cellcolor{bidnonforcing}\bid{2}{\setlength{\fboxsep}{0pt}%
+      \colorbox{bidnonforcing}{\strut|}\colorbox{bidinvite}{\strut\bid{3}|}\colorbox{bidsignoff}{\strut\bid{4H}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
     \hline
   \end{tabular}\connline
-  \begin{tabular}[t]{|l|l|}% own suit: a new suit at the 2 level (good 5+ suit), non-forcing
+  % own suit at the 1 level: 5+ spades, about 8+; not forcing
+  \begin{tabular}[t]{|l|l|l|}
     \hline
-    % the suit is the bid's, so the shape is only a good 5+ card suit
-    \crown{}\suitlen{}{5}{+} & \cellcolor{bidnonforcing}\bid{2HC} \\
+    8+LV & \suitlen{s}{5}{+} & \cellcolor{bidnonforcing}\bid{1S} \\
+    \hline
+  \end{tabular}\connline
+  % own suit at the 2 level: no fit (0-2 trumps), a good six-card suit or a very good
+  % five (the crown), about 10+; not forcing
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    10+LV & \suitlen{h}{0}{2}\,\crown{}\suitlen{c}{5}{+} & \cellcolor{bidnonforcing}\bid{2C} \\
     \hline
   \end{tabular}\par}
 
