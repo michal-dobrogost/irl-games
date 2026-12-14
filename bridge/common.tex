@@ -53,7 +53,7 @@
 \definecolor{bidsignofffull}{HTML}{E5483A}% signoff: red
 \definecolor{bidconventionfull}{HTML}{4A90D9}% conventional: blue
 \newcommand{\bidtint}{20}% tint strength: % of full colour mixed with white (100 = full colour)
-\colorlet{bidnonforcing}{bidnonforcingfull!\bidtint!white!94!black}% darkened with black, not more colour, so it keeps its hue and stays as far from yellow
+\colorlet{bidnonforcing}{bidnonforcingfull!\bidtint!white!96!black}% darkened with black, not more colour, so it keeps its hue and stays as far from yellow
 \colorlet{bidforcing}{bidforcingfull!\bidtint!white}
 \colorlet{bidgame}{bidgamefull!\bidtint!white}
 \colorlet{bidinvite}{bidinvitefull!\bidtint!white}
@@ -341,7 +341,13 @@
 
   % opening bids: Points, Shape and Bid sized to their longest entries; the
   % Comment column takes the rest of the line so the table is full width
-  {\setlength{\tabcolsep}{1.8pt}\renewcommand{\arraystretch}{1.0}% tighter rows so the response tables clear the cut; 1.8pt padding is the most that keeps the longest note (bid longer, 4-4+ D 3-3 C) on one line
+  {\setlength{\tabcolsep}{1.8pt}\renewcommand{\arraystretch}{1.0}% tighter rows so the response tables clear the cut; 1.8pt padding is the most that keeps 1SH } longest in the bid column
+  % the 1 of a suit bid cells share "bid longest": a } brace over both rows facing the
+  % bids, then "bid" over "longest" (one word per row), at the right of the bid column,
+  % with no rule between the two bid cells. Box 2 is the brace, set up here (inside the
+  % table it would be local to a cell, and TikZ uses \dimen0-2 as scratch)
+  \sbox2{\tikz{\draw[line width=0.5pt,decorate,decoration={brace,amplitude=2.5pt}]
+    (0,\dimexpr2\ht\strutbox+2\dp\strutbox-3pt\relax) -- (0,0);}}%
   \settowidth{\dimen6}{12--21 LV}% the widest points entry
   \settowidth{\dimen8}{good 6(7+) card suit}%
   \settowidth{\dimen0}{\suitlen{sh}{5}{+} (5+ card major)}\ifdim\dimen0>\dimen8 \dimen8=\dimen0 \fi
@@ -358,9 +364,19 @@
     % that pairs it with the "| 2NT" in the bid cell (as in the response tables)
     \ptrange{15}{17} V & \ntshape & \cellcolor{bidnonforcing}\bid{1NT}~|~\bid{2NT} & no \suit{0} or \suit{1}, one max \suit{2} \\
     \hline
-    \ptrange{12}{21} LV & \suitlen{sh}{5}{+} (5+ card major) & \cellcolor{bidnonforcing}\bid{1SH} & bid longer suit, tied: \Spade{} \\
-    \hline
-    \ptrange{12}{21} LV & \suitlen{dc}{3}{+} (3+ card minor) & \cellcolor{bidnonforcing}\bid{1DC} & bid longer, 4-4+ \Diamondsuit{} 3-3 \Club{} \\
+    % one 12-21 LV for both 1 of a suit rows: set in the second row, raised half a row
+    % so it is centred on the join
+    & \suitlen{sh}{5}{+} (5+ card major) & \cellcolor{bidnonforcing}\bid{1SH} & tied:\,\Spade{} \\
+    % no rule between the two 1 of a suit rows
+    % a grey strip over the join of the two grey cells, so viewers don't show a seam
+    % where the two rows' fills meet; "bid" is raised a row so it sits on the 1SH row's baseline; it is in
+    % this row, not the one above, so this row's grey does not paint over it
+    \raisebox{\dimexpr0.5\ht\strutbox+0.5\dp\strutbox\relax}[0pt][0pt]{\ptrange{12}{21} LV} & \suitlen{dc}{3}{+} (3+ card minor) & \cellcolor{bidnonforcing}%
+      \makebox[0pt][l]{\hspace*{-\tabcolsep}{\color{bidnonforcing}\raisebox{\dimexpr\ht\strutbox-0.5pt\relax}[0pt][0pt]{\rule{\dimexpr\linewidth+2\tabcolsep\relax}{1pt}}}}%
+      \makebox[\linewidth][l]{\bid{1DC}\hfill
+        \raisebox{\dimexpr\ht\strutbox-0.5\ht2+0.5\dp2\relax}[0pt][0pt]{\usebox2}\kern1pt
+        \makebox[0pt][l]{\raisebox{\dimexpr\ht\strutbox+\dp\strutbox\relax}[0pt][0pt]{\makebox[\widthof{longest}]{bid}}}longest}
+      & tied: 4-4+\,\Diamondsuit{}, 3-3\,\Club{} \\
     \hline
     \ptrange{5}{10} V & good 6(7+) card suit & \cellcolor{bidnonforcing}\bid{2(3+)SHD(C)} & 2/AKQ or 3/AKQJT (\crown{}) \\
     \hline
@@ -507,30 +523,29 @@
   \nointerlineskip\vspace{\connV}
   \noindent\begin{tabular}[t]{|l|}
     \hline
-    Part.\bid{1H} \\% partner overcalled 1H (the example for the advances)
+    Part.\bid{1S} \\% partner overcalled 1S (the example for the advances)
     \hline
   \end{tabular}\connarrow
-  % raises with 3+ trumps, one box sharing the shape: simple raise 6-9 (partner usually
-  % passes), invitational jump 10-12 (partner passes a minimum overcall, bids 4H with a
-  % sound one), game 13+ (partner passes). Each bid on its own colour; the 4H colour
-  % runs on into the cell's right padding
+  % preemptive jump raises, by trump length: 3S with 4, 4S with 5+
   \begin{tabular}[t]{|l|l|l|}
     \hline
-    6--9|10--12|13+RV & \suitlen{h}{3}{+} & \cellcolor{bidnonforcing}\bid{2}{\setlength{\fboxsep}{0pt}%
-      \colorbox{bidnonforcing}{\strut|}\colorbox{bidinvite}{\strut\bid{3}|}\colorbox{bidsignoff}{\strut\bid{4H}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
+    4--7RV & \suitlen{s}{4}{4}|\suitlen{s}{5}{+} & \cellcolor{bidsignoff}\bid{3}|\bid{4S} \\
     \hline
   \end{tabular}\connline
-  % own suit at the 1 level: 5+ spades, about 8+; not forcing
+  % raises with 3+ trumps, sharing the shape: simple raise 6-9 (partner usually passes)
+  % and the cuebid of the opponent's suit, 11+ (forcing). The 2D colour runs on into
+  % the cell's right padding
   \begin{tabular}[t]{|l|l|l|}
     \hline
-    8+LV & \suitlen{s}{5}{+} & \cellcolor{bidnonforcing}\bid{1S} \\
+    6--9|11+RV & \suitlen{s}{3}{+} & \cellcolor{bidnonforcing}\bid{2S}{\setlength{\fboxsep}{0pt}%
+      \colorbox{bidnonforcing}{\strut|}\colorbox{bidforcing}{\strut\bid{2D}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
     \hline
   \end{tabular}\connline
   % own suit at the 2 level: no fit (0-2 trumps), a good six-card suit or a very good
   % five (the crown), about 10+; not forcing
   \begin{tabular}[t]{|l|l|l|}
     \hline
-    10+LV & \suitlen{h}{0}{2}\,\crown{}\suitlen{c}{5}{+} & \cellcolor{bidnonforcing}\bid{2C} \\
+    10+LV & \suitlen{s}{0}{2}\,\crown{}\suitlen{h}{5}{+} & \cellcolor{bidnonforcing}\bid{2H} \\
     \hline
   \end{tabular}\par}
 
