@@ -271,7 +271,8 @@
 \setlength{\connhead}{2.6pt}% triangle length, box to box
 \setlength{\connV}{\connhead}
 \newlength{\connbase}\setlength{\connbase}{3.2pt}% triangle base
-\newsavebox{\oppbox}
+\newsavebox{\oppbox}\newsavebox{\partbox}\newlength{\connrowht}
+\newsavebox{\advAbox}\newsavebox{\advBbox}\newsavebox{\advCbox}\newsavebox{\respbox}\newlength{\cuex}\newlength{\oppx}\newsavebox{\dblrespbox}\newlength{\dblx}
 \newcommand{\connrule}{\leaders\vrule height\dimexpr-\connY+0.2pt\relax depth\dimexpr\connY+0.2pt\relax}
 \newcommand{\connline}{\connrule\hfill}
 \newcommand{\connarrow}{\tikz[baseline=0pt]{\fill (0,-\connY+0.5\connbase) -- (\connhead,-\connY) -- (0,-\connY-0.5\connbase) -- cycle;}}
@@ -312,7 +313,7 @@
   \renewcommand{\titlegap}{\vspace{0.2\baselineskip}}% tighter than side A, to make room for the advancer rows
   % start 4pt into the top margin: with the tighter gaps this keeps the bottom
   % row ~13pt above the cut, clear of a printer's unprintable edge (~12pt)
-  \vspace*{-4pt}%
+  \vspace*{-6.6pt}%
   \cardtitle{Bridge Guide}
 
   \textbf{Hand Valuation Points (P)\ddaggermark}\gap
@@ -363,9 +364,11 @@
   \settowidth{\dimen0}{\ntshape}\ifdim\dimen0>\dimen8 \dimen8=\dimen0 \fi
   \settowidth{\dimen2}{Opening bid}%
   \settowidth{\dimen0}{\bid{2(3+)SHD(C)}}\ifdim\dimen0>\dimen2 \dimen2=\dimen0 \fi
+  % "Opening bid" (7pt) running up the left of the table, in the margin: centred on the table
+  % (a [c] tabular is centred on the math axis), 1.5pt clear of it. graphicx, not TikZ,
+  % which would overwrite \dimen2 (the bid column width)
+  \leavevmode\llap{\raisebox{\fontdimen22\textfont2}{\rotatebox{90}{\makebox[0pt]{\fontsize{7}{8.4}\selectfont Opening bid}}}\hspace{1.5pt}}%
   \begin{tabular}{|>{\raggedright\arraybackslash}p{\dimen6}|>{\raggedright\arraybackslash}p{\dimen8}|>{\raggedright\arraybackslash}p{\dimen2}|>{\raggedright\arraybackslash}p{\dimexpr\linewidth-\dimen6-\dimen8-\dimen2-8\tabcolsep-5\arrayrulewidth\relax}|}
-    \hline
-    Points & Shape & Opening bid & Note\\
     \hline
     % 1NT and 2NT on one line: the 2NT point range goes in the Shape cell, after a "|"
     % that pairs it with the "| 2NT" in the bid cell (as in the response tables)
@@ -525,37 +528,91 @@
     13+RV & \suitlen{d}{0}{1}\,\suitlen{s}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{h}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{c}{\textcolor{suitlengray}{3}}{\textbf{4+}} & \cellcolor{bidforcing}\dblX \\
     \hline
   \end{tabular}\par
-  % triangle down from the middle of the Opp. box to the Part. box
-  \nointerlineskip\moveright0.5\wd\oppbox\hbox{\tikz[overlay]{%
-    \fill (-0.5\connbase,0) -- (0.5\connbase,0) -- (0,-\connV) -- cycle;}}%
-  \nointerlineskip\vspace{\connV}
-  \noindent\begin{tabular}[t]{|l|}
+  % middle line: your rebid by strength after you overcalled 1S and partner cuebid 2D
+  % (the 2D in the Part.1S line below, joined to it by a triangle pointing up from that
+  % 2D). The Part.1S line's boxes are set first, so the 2D's position is known; a line
+  % from the Opp. box runs past the middle line, down to the Part.1S line
+  \sbox{\partbox}{\begin{tabular}[t]{|l|}
     \hline
     Part.\bid{1S} \\% partner overcalled 1S (the example for the advances)
     \hline
-  \end{tabular}\connarrow
+  \end{tabular}}%
   % preemptive jump raises, by trump length: 3S with 4, 4S with 5+
-  \begin{tabular}[t]{|l|l|l|}
+  \sbox{\advAbox}{\begin{tabular}[t]{|l|l|l|}
     \hline
     4--7RV & \suitlen{s}{4}{4}|\suitlen{s}{5}{+} & \cellcolor{bidsignoff}\bid{3}|\bid{4S} \\
     \hline
-  \end{tabular}\connline
+  \end{tabular}}%
   % raises with 3+ trumps, sharing the shape: simple raise 6-9 (partner usually passes)
   % and the cuebid of the opponent's suit, 11+ (forcing). The 2D colour runs on into
   % the cell's right padding
-  \begin{tabular}[t]{|l|l|l|}
+  \sbox{\advBbox}{\begin{tabular}[t]{|l|l|l|}
     \hline
     6--9|11+RV & \suitlen{s}{3}{+} & \cellcolor{bidnonforcing}\bid{2S}{\setlength{\fboxsep}{0pt}%
       \colorbox{bidnonforcing}{\strut|}\colorbox{bidforcing}{\strut\bid{2D}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
     \hline
-  \end{tabular}\connline
+  \end{tabular}}%
   % own suit at the 2 level: no fit (0-2 trumps), a good six-card suit or a very good
   % five (the crown), about 10+; not forcing
-  \begin{tabular}[t]{|l|l|l|}
+  \sbox{\advCbox}{\begin{tabular}[t]{|l|l|l|}
     \hline
     10+LV & \suitlen{s}{0}{2}\,\crown{}\suitlen{h}{5}{+} & \cellcolor{bidnonforcing}\bid{2H} \\
     \hline
-  \end{tabular}\par}
+  \end{tabular}}%
+  % the middle line's two boxes: 1pt padding so both fit on the line (1.4pt again after)
+  \setlength{\tabcolsep}{1pt}%
+  % the rebid: 2S minimum, 3S invitational, 4S game; each bid on its colour (the 4S
+  % colour runs on into the cell's right padding)
+  % no shape (any): an empty shape cell, shown as a double rule (|| 1pt apart)
+  \sbox{\respbox}{\setlength{\doublerulesep}{1pt}\begin{tabular}[t]{|l||l|}
+    \hline
+    8--11|12--13|14+LV & \cellcolor{bidnonforcing}\bid{2S}{\setlength{\fboxsep}{0pt}%
+      \colorbox{bidnonforcing}{\strut|}\colorbox{bidinvite}{\strut\bid{3S}|}\colorbox{bidsignoff}{\strut\bid{4S}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
+    \hline
+  \end{tabular}}%
+  % responses to partner's takeout double of 1D, by strength: 0-8 the cheapest major
+  % (1H/1S), 9-11 a jump (2H/2S), 12+ game (4H/4S); with clubs instead, 2|3|-C (no
+  % club bid at 12+, left white) in a cell of their own, with 1pt more space each side of
+  % the rule between the two. Each bid on its colour: minimum grey, jump yellow, game red
+  % (the last colour of each cell runs on into its right padding)
+  \sbox{\dblrespbox}{\begin{tabular}[t]{|l|l|l|l|}
+    \hline
+    0--8|9--11|12+LV & \suitlen{SHC}{4}{+} & \cellcolor{bidnonforcing}\bid{1}{\setlength{\fboxsep}{0pt}%
+      \colorbox{bidnonforcing}{\strut|}\colorbox{bidinvite}{\strut\bid{2}|}\colorbox{bidsignoff}{\strut\bid{4HS}\hspace{\dimexpr\tabcolsep+1pt\relax}}}\hspace{-\tabcolsep}
+      & \cellcolor{bidnonforcing}\hspace*{1pt}\bid{2}{\setlength{\fboxsep}{0pt}%
+      \colorbox{bidnonforcing}{\strut|}\colorbox{bidinvite}{\strut\bid{3}|}\colorbox{white}{\strut\textbf{-}\bid{C}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
+    \hline
+  \end{tabular}}%
+  \setlength{\tabcolsep}{1.4pt}%
+  % \cuex: x of the middle of the cuebid 2D. The raises box (B) comes first in the
+  % Part.1S line, so it ends at Part + triangle + box B; the 2D sits at the end of it,
+  % before the padding and the rule
+  \setlength{\cuex}{\dimexpr\wd\partbox+\connhead+\wd\advBbox-\arrayrulewidth-\tabcolsep\relax}%
+  \settowidth{\connrowht}{\bid{2D}}\addtolength{\cuex}{-0.5\connrowht}%
+  % \oppx: x of the Opp. -> Part.1S line. Three equal gaps on the middle line: left edge
+  % -> the line, the line -> the rebid box, the rebid box -> the double responses (which
+  % end at the right margin)
+  \setlength{\oppx}{\dimexpr(\linewidth-\wd\respbox-\wd\dblrespbox)/3\relax}%
+  % \dblx: x of the middle of the X, the last cell of line 1, which ends at the right margin
+  \settowidth{\dblx}{\dblX}\setlength{\dblx}{\dimexpr\linewidth-\arrayrulewidth-\tabcolsep-0.5\dblx\relax}%
+  % \connrowht: height of a one-row table (the middle line)
+  \setlength{\connrowht}{\ht\strutbox+\dp\strutbox+2\arrayrulewidth}%
+  \nointerlineskip\hbox{\tikz[overlay]{%
+    % Opp. -> Part.1S: a line down past the middle line, then the triangle, at \oppx
+    \fill (\oppx-0.2pt,0) rectangle (\oppx+0.2pt,-\connV-\connrowht-0.1pt);
+    \fill (\oppx-0.5\connbase,-\connV-\connrowht) -- (\oppx+0.5\connbase,-\connV-\connrowht) -- (\oppx,-2\connV-\connrowht) -- cycle;
+    % your X -> partner's responses: a triangle down from the middle of the X (\dblx)
+    \fill (\dblx-0.5\connbase,0) -- (\dblx+0.5\connbase,0) -- (\dblx,-\connV) -- cycle;}}%
+  \nointerlineskip\vspace{\connV}
+  % the rebid box one gap (\oppx) right of the Opp. -> Part.1S line (it still spans the
+  % 2D, so the triangle below meets it)
+  \noindent\hspace*{2\oppx}\usebox{\respbox}\hfill\usebox{\dblrespbox}\par% the double responses at the right margin, under the X
+  % 2D -> the rebid: a triangle pointing up from the 2D to the rebid box
+  \nointerlineskip\hbox{\tikz[overlay]{%
+    \fill (\cuex-0.5\connbase,-\connV) -- (\cuex+0.5\connbase,-\connV) -- (\cuex,0) -- cycle;}}%
+  \nointerlineskip\vspace{\connV}
+  % the Part.1S line: raises / cuebid (B) first, then the preempts (A), then the new suit (C)
+  \noindent\usebox{\partbox}\connarrow\usebox{\advBbox}\connline\usebox{\advAbox}\connline\usebox{\advCbox}\par}
 
   \cardfooter
 }
