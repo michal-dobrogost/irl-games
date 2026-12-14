@@ -360,11 +360,11 @@
   \renewcommand{\cardside}{B}\renewcommand{\othercardside}{A}%
   \raggedright
   % tighter gaps than side A so the stacked response tables fit above the cut
-  \renewcommand{\gap}{\vspace{0.25\baselineskip}}% relaxed from 0.15, keeping room for one more competitive line
+  \renewcommand{\gap}{\vspace{0.28\baselineskip}}% the most the page allows with the 12.5pt margins
   \renewcommand{\titlegap}{\vspace{0.2\baselineskip}}% tighter than side A, to make room for the advancer rows
-  % start 4pt into the top margin: with the tighter gaps this keeps the bottom
-  % row ~13pt above the cut, clear of a printer's unprintable edge (~12pt)
-  \vspace*{-4pt}%
+  % start 5.3pt into the top margin, so the top and bottom ink are both ~12.5pt from the
+  % cut, just clear of the printer's unprintable edge (12pt, measured with ../margin-test/margin-test.pdf)
+  \vspace*{-5.3pt}% top ink 12.5pt below the cut (the printer clips 12pt; 0.5pt to spare)
   \cardtitle{Bridge Guide}
 
   \textbf{Hand Valuation Points (P)\ddaggermark}\gap
@@ -548,7 +548,7 @@
   % Under the tables: [t] puts the top rule on the baseline, so with no interline
   % glue it starts at the bottom of the left-hand column (the 1NT table); then 2pt
   % of space, the same as between the 1D and 1NT tables
-  \nointerlineskip\vspace{3.15pt}% above the rebid row (was 2.9pt, matched to the gaps between the response tables; the spare height went here and below the row)
+  \nointerlineskip\vspace{3.5pt}% above the rebid row (was 2.9pt, matched to the gaps between the response tables; the spare height went here and below the row)
   % two lines of one-row tables: line 1 spread to the full width by \hfill, line 2
   % packed from the left with \tablegap between them and below line 1.
   % Line 1: who opened, the overcall, the takeout double (each as points, shape and
@@ -580,7 +580,7 @@
   \end{tabular}\connarrow
   \begin{tabular}[t]{|l|l|l|}
     \hline
-    13--15|16--18|19--21P & \suitlen{S}{4}{+}|\suitlen{H}{6}{+} & \cellcolor{bidnonforcing}\bid{2}{\setlength{\fboxsep}{0pt}%
+    12--15|16--18|19--21P & \suitlen{S}{4}{+}|\suitlen{H}{6}{+} & \cellcolor{bidnonforcing}\bid{2}{\setlength{\fboxsep}{0pt}%
       \colorbox{bidnonforcing}{\strut|}\colorbox{bidinvite}{\strut\bid{3}|}\colorbox{bidsignoff}{\strut\bid{4}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
     \hline
   \end{tabular}\connline
@@ -593,7 +593,7 @@
   % "Rebids" up the right margin beside the row, like the side labels (7pt, 1.5pt clear,
   % centred on the row); it takes no room
   \rlap{\hspace{1.5pt}\raisebox{-\dimexpr0.5\ht\strutbox+0.5\dp\strutbox+\arrayrulewidth\relax}[0pt][0pt]{\rotatebox{90}{\makebox[0pt]{\fontsize{7}{8.4}\selectfont Rebids}}}}\par}
-  \nointerlineskip\vspace{3.15pt}% below the rebid row: the same gap as above it
+  \nointerlineskip\vspace{3.5pt}% below the rebid row: the same gap as above it
   % "Competing" up the left of the whole block (three one-row lines and the two gaps
   % between them), like the tables' side labels: 7pt, 1.5pt clear, centred; it takes no
   % room ([0pt][0pt]), so the lines are spaced as before
@@ -786,13 +786,22 @@ higher suit: NT > \Spade{} > \Heart{} > \Diamondsuit{} > \Club{}.
 % ---------- layout ----------
 % \cardscale (percent) shrinks a card's contents uniformly; set it before \input{common}.
 \providecommand{\cardscale}{100}
-\newcommand{\cell}[1]{%
+% \cell[shift]{side}: one card; the optional shift moves its contents right (negative: left).
+% It is added twice before the card, because the \hss on either side split it between them
+\newcommand{\cell}[2][0pt]{%
   \stepcounter{cardcopy}% numbers this copy's link targets
-  \vbox to \cellh{\vss\hbox to \cellw{\hss
+  \vbox to \cellh{\vss\hbox to \cellw{\hss\hspace*{#1}\hspace*{#1}
     \scalebox{\fpeval{\cardscale/100}}{%
-      \parbox[c][\dimexpr(\cellh-2\inset)*100/\cardscale\relax][t]{\dimexpr(\cellw-2\inset)*100/\cardscale\relax}{\bodysize #1}}%
+      \parbox[c][\dimexpr(\cellh-2\inset)*100/\cardscale\relax][t]{\dimexpr(\cellw-2\inset)*100/\cardscale\relax}{\bodysize #2}}%
   \hss}\vss}}
-\newcommand{\cellrow}[1]{\hbox to \paperwidth{\cell{#1}\cell{#1}}}
+% 4-up: each card's contents move towards the centre (vertical) cut, away from the paper's
+% side edges, where printers clip (the side labels were cut off there). The right column
+% moves more: side B's right-hand labels sit ~1.2pt nearer the card edge than its left-hand
+% ones (and side A's right-hand tables). Every paper edge ends up >= 12.5pt from the ink
+% (the printer clips 12pt)
+\newlength{\fourupshiftL}\setlength{\fourupshiftL}{1.2pt}
+\newlength{\fourupshiftR}\setlength{\fourupshiftR}{4.1pt}
+\newcommand{\cellrow}[1]{\hbox to \paperwidth{\cell[\fourupshiftL]{#1}\cell[-\fourupshiftR]{#1}}}
 
 \newcommand{\fourup}[1]{%
   \setcounter{cardcopy}{0}%
