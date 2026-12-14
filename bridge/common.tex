@@ -166,8 +166,8 @@
 % "Stayman" table of the opener's rebids, in the same shape | bid layout as the
 % response tables. Drawn as an overlay so the 1NT table
 % keeps its size. The bottom of the rebid table lines up with the bottom of the
-% 1NT table: below the 2C row's baseline are its depth, 4 more rows (10+ LH x2,
-% 2NT, 3NT) and 3 rules.
+% 1NT table: below the 2C row's baseline are its depth, 3 more rows (0-7 LV, 2NT,
+% 3NT) and 3 rules; its Opener row is then level with the 2C row.
 % the rule-of-20 line, V + [x] + [y] with suit-length cards for the two longest suits
 % (>= 20 goes on the next line: the whole formula is too wide for the gap); boxed before
 % the Stayman picture, as a tikzpicture nested in its overlay node would take no width.
@@ -175,18 +175,20 @@
 % after the first line) sets the line spacing (the taller cards would otherwise push the lines apart)
 \newsavebox{\ruletwentybox}
 \newcommand{\stayman}{%
-  \sbox{\ruletwentybox}{\fontsize{7}{8.4}\selectfont V\,+\,\scalebox{1.2}{\suit{\scalebox{0.7}{x}}}\,+\,\scalebox{1.2}{\suit{\scalebox{0.7}{y}}}}%
+  \sbox{\ruletwentybox}{\fontsize{8.5}{10.2}\selectfont V\,+\,\scalebox{1.2}{\suit{\scalebox{0.9}{x}}}\,+\,\scalebox{1.2}{\suit{\raisebox{0.15ex}{\scalebox{0.9}{y}}}}}%
   \begin{tikzpicture}[overlay,baseline=0pt]
-    \draw[->,line width=0.4pt] (2.5pt,0.3em) -- (17.8pt,0.3em);% ends just short of the table
-    % x = 19.8pt: equal space to the 1NT table on the left and the colour key on the right
-    \node[anchor=south west,inner sep=0pt] (stayman) at (19.8pt,
-        -\dimexpr\dp\strutbox+4\ht\strutbox+4\dp\strutbox+3\arrayrulewidth\relax)
+    % the arrow in the competing section's style: a 0.4pt line and a triangle whose tip
+    % touches the table, at the middle of the row (level with the middle of the Opener row)
+    \fill (2.5pt,0.5\ht\strutbox-0.5\dp\strutbox-0.2pt) rectangle (51.6pt-\connhead+0.1pt,0.5\ht\strutbox-0.5\dp\strutbox+0.2pt);
+    \fill (51.6pt-\connhead,0.5\ht\strutbox-0.5\dp\strutbox+0.5\connbase) -- (51.6pt,0.5\ht\strutbox-0.5\dp\strutbox) -- (51.6pt-\connhead,0.5\ht\strutbox-0.5\dp\strutbox-0.5\connbase) -- cycle;
+    % x = 51.6pt: the 1NT table ends 12.24pt right of the arrow's start; then a 3.8pt gap
+    % (for the = from 2SHD), the transfer table, and ~2.9pt gaps either side of this one
+    \node[anchor=south west,inner sep=0pt,outer sep=0pt] (stayman) at (51.6pt,
+        -\dimexpr\dp\strutbox+3\ht\strutbox+3\dp\strutbox+3\arrayrulewidth\relax)
       {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
        \begin{tabular}[b]{|l|l|}
          \hline
-         \multicolumn{2}{|l|}{Stayman} \\% spans both columns, no wider than they are
-         \hline
-         Opener & rebid \\
+         Opener & rebid \\% the arrow from the 2C points at this row
          \hline
          \suitlen{h}{4}{+} & \cellcolor{bidnonforcing}\bid{2H} \\
          \hline
@@ -195,16 +197,40 @@
          \suitlen{sh}{0}{3} & \cellcolor{bidconvention}\bid{2D} \\
          \hline
        \end{tabular}};
-    % rule-of-20 note, right-aligned in the open space bounded
-    % by the 1NT table, the 1S table, the bottom of the 1D table and the top of the
-    % Stayman table (the shifts were measured from the render, so re-check if those tables move)
-    \node[anchor=center,inner sep=0pt,align=left,font=\fontsize{7}{7.4}\selectfont] at ([xshift=11.9pt,yshift=12.1pt]stayman.north west)
-      {\raisebox{0.4ex}{\tiny *}open 12\\[1pt]if \raisebox{0pt}[0pt][0pt]{\usebox{\ruletwentybox}}\\$\geq$ 20};
+    % transfers, left of the Stayman table and under the arrow (3 rows, bottom-aligned with
+    % it), in one column: responder's bid (artificial, blue) -> opener's completion (grey),
+    % ordered S, H, D by responder's bid. An = joins the 2SHD bid of the 1NT table (one row
+    % below the 2C, level with the top transfer row) to it, across the gap
+    \fill (12.24pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth+0.55pt) rectangle (16.04pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth+0.95pt);
+    \fill (12.24pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth-0.55pt) rectangle (16.04pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth-0.95pt);
+    \node[anchor=south west,inner sep=0pt,outer sep=0pt] at (16.04pt,
+        -\dimexpr\dp\strutbox+3\ht\strutbox+3\dp\strutbox+3\arrayrulewidth\relax)
+      {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
+       % both bids in fixed widths (the widest of each column), so the arrows line up and the
+       % grey fills to the right edge on every row
+       \def\xfer##1##2{\cellcolor{bidconvention}\makebox[\widthof{\bid{2H}}][l]{\bid{##1}}\xferarrow{\setlength{\fboxsep}{0pt}\colorbox{bidnonforcing}{\strut\makebox[\widthof{\bid{3C}}][l]{\bid{##2}}\hspace{\tabcolsep}}}\hspace{-\tabcolsep}}%
+       \begin{tabular}[b]{|l|}
+         \hline
+         \xfer{2S}{3C} \\
+         \hline
+         \xfer{2H}{2S} \\
+         \hline
+         \xfer{2D}{2H} \\
+         \hline
+       \end{tabular}};
+    % rule-of-20 note (8.5pt: as big as the gap allows, ~2.5pt clear all round), lines centred, centred between the 1NT and 1S tables and between the
+    % bottom of the 1D table and the 2C arrow (the shifts were measured from the render, so re-check if tables move)
+    \node[anchor=center,inner sep=0pt,align=center,font=\fontsize{8.5}{9}\selectfont] (rule20) at ([xshift=-17.84pt,yshift=9.26pt]stayman.north west)
+      {\raisebox{0.4ex}{\fontsize{6}{6}\selectfont *}open 12 if\\[1.2pt]\raisebox{0pt}[0pt][0pt]{\usebox{\ruletwentybox}}\\$\geq$ 20};
   \end{tikzpicture}}
 % mark on the "new" bids in the 1S table, explained under the 1D table
 % Colour key for the bidding chart: a one-column table, each bid type on its colour.
+% 7pt, with rows cut so its 5 rows are as tall as the Stayman table's 4 (5 rows and 6
+% rules = 4 normal rows and 5 rules)
 \newcommand{\colorkey}{%
   {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
+  \setlength{\dimen0}{\dimexpr(4\baselineskip-\arrayrulewidth)/5\relax}%
+  \fontsize{7}{\the\dimen0}\selectfont
   \begin{tabular}[b]{|l|}
     \hline
     \cellcolor{bidforcing}Forcing --- must bid again\\
@@ -271,11 +297,36 @@
 \setlength{\connhead}{2.6pt}% triangle length, box to box
 \setlength{\connV}{\connhead}
 \newlength{\connbase}\setlength{\connbase}{3.2pt}% triangle base
+% \sidelabel{text}{box}: the box with a label running up its left side (7pt, 1.5pt
+% clear of it, centred on the box's height), sticking out to the left and taking no width
+\newsavebox{\resptabA}\newsavebox{\resptabB}\newsavebox{\resptabC}
+\newcommand{\sidelabel}[2]{\leavevmode\llap{\raisebox{\dimexpr0.5\ht#2-0.5\dp#2\relax}{\rotatebox{90}{\makebox[0pt]{\fontsize{7}{8.4}\selectfont #1}}}\hspace{1.5pt}}\usebox{#2}}
+% \sidelabelright{text}{box}: the same, up the right side of the box (the 1S table: the
+% gap to its left is too narrow); it reads the same way, bottom to top
+\newcommand{\sidelabelright}[2]{\usebox{#2}\rlap{\hspace{1.5pt}\raisebox{\dimexpr0.5\ht#2-0.5\dp#2\relax}{\rotatebox{90}{\makebox[0pt]{\fontsize{7}{8.4}\selectfont #1}}}}}
 \newsavebox{\oppbox}\newsavebox{\partbox}\newlength{\connrowht}
 \newsavebox{\advAbox}\newsavebox{\advBbox}\newsavebox{\advCbox}\newsavebox{\respbox}\newlength{\cuex}\newlength{\oppx}\newsavebox{\dblrespbox}\newlength{\dblx}
 \newcommand{\connrule}{\leaders\vrule height\dimexpr-\connY+0.2pt\relax depth\dimexpr\connY+0.2pt\relax}
 \newcommand{\connline}{\connrule\hfill}
 \newcommand{\connarrow}{\tikz[baseline=0pt]{\fill (0,-\connY+0.5\connbase) -- (\connhead,-\connY) -- (0,-\connY-0.5\connbase) -- cycle;}}
+% \newarrow: an inline arrow in the same style (a 0.4pt line and two \connhead x \connbase
+% triangles, a double head), as wide as a math right arrow and on the math axis, for "new -> 3S".
+% \setnewarrow draws it once into a box at the current font size; call it outside the
+% tables (TikZ inside a cell can upset the widths measured there)
+\newsavebox{\newarrowbox}\newlength{\newarrowy}\newlength{\newarrowwd}
+\newcommand{\setnewarrow}{\settowidth{\newarrowwd}{$\rightarrow$}\setlength{\newarrowy}{\fontdimen22\textfont2}%
+  \sbox{\newarrowbox}{\tikz[baseline=0pt]{\fill (0,\newarrowy-0.2pt) rectangle (\newarrowwd-2\connhead+0.1pt,\newarrowy+0.2pt);
+    \fill (\newarrowwd-2\connhead,\newarrowy+0.5\connbase) -- (\newarrowwd-\connhead,\newarrowy) -- (\newarrowwd-2\connhead,\newarrowy-0.5\connbase) -- cycle;
+    \fill (\newarrowwd-\connhead,\newarrowy+0.5\connbase) -- (\newarrowwd,\newarrowy) -- (\newarrowwd-\connhead,\newarrowy-0.5\connbase) -- cycle;}}%
+  \sbox{\xferarrowbox}{\kern0.5pt\tikz[baseline=0pt]{\fill (0,\newarrowy-0.2pt) rectangle (5pt-\connhead+0.1pt,\newarrowy+0.2pt);
+    \fill (5pt-\connhead,\newarrowy+0.5\connbase) -- (5pt,\newarrowy) -- (5pt-\connhead,\newarrowy-0.5\connbase) -- cycle;}\kern0.5pt}%
+  % \onearrow: the same with a single head (the 1H -> 1S auction of the rebid row)
+  \sbox{\onearrowbox}{\tikz[baseline=0pt]{\fill (0,\newarrowy-0.2pt) rectangle (\newarrowwd-\connhead+0.1pt,\newarrowy+0.2pt);
+    \fill (\newarrowwd-\connhead,\newarrowy+0.5\connbase) -- (\newarrowwd,\newarrowy) -- (\newarrowwd-\connhead,\newarrowy-0.5\connbase) -- cycle;}}}
+\newcommand{\newarrow}{\usebox{\newarrowbox}}
+\newsavebox{\onearrowbox}\newcommand{\onearrow}{\usebox{\onearrowbox}}
+% \xferarrow: a shorter (6pt) single-head arrow for the transfer table; set by \setnewarrow
+\newsavebox{\xferarrowbox}\newcommand{\xferarrow}{\usebox{\xferarrowbox}}
 
 % point ranges in the bidding table, padded so the numbers line up in a column:
 % \ptrange{5}{10} gives " 5–10", \ptrange{6}{9} gives " 6–9 " (the second number
@@ -309,11 +360,11 @@
   \renewcommand{\cardside}{B}\renewcommand{\othercardside}{A}%
   \raggedright
   % tighter gaps than side A so the stacked response tables fit above the cut
-  \renewcommand{\gap}{\vspace{0.15\baselineskip}}%
+  \renewcommand{\gap}{\vspace{0.25\baselineskip}}% relaxed from 0.15, keeping room for one more competitive line
   \renewcommand{\titlegap}{\vspace{0.2\baselineskip}}% tighter than side A, to make room for the advancer rows
   % start 4pt into the top margin: with the tighter gaps this keeps the bottom
   % row ~13pt above the cut, clear of a printer's unprintable edge (~12pt)
-  \vspace*{-6.6pt}%
+  \vspace*{-4pt}%
   \cardtitle{Bridge Guide}
 
   \textbf{Hand Valuation Points (P)\ddaggermark}\gap
@@ -349,7 +400,7 @@
 
   % opening bids: Points, Shape and Bid sized to their longest entries; the
   % Comment column takes the rest of the line so the table is full width
-  {\setlength{\tabcolsep}{1.8pt}\renewcommand{\arraystretch}{1.0}% tighter rows so the response tables clear the cut; 1.8pt padding is the most that keeps 1SH } longest in the bid column
+  {\setlength{\tabcolsep}{2.2pt}\renewcommand{\arraystretch}{1.0}% tighter rows so the response tables clear the cut; 2.2pt padding is the most that keeps the Note column's 2/AKQ or 3/AKQJT line on one line
   % the 1 of a suit bid cells share "bid longest": a } brace over both rows facing the
   % bids, then "bid" over "longest" (one word per row), at the right of the bid column,
   % with no rule between the two bid cells. Box 2 is the brace, set up here (inside the
@@ -405,11 +456,11 @@
   % (1.6pt padding so both fit on one line; the 1NT table width also sets where the Stayman table starts)
   % (the 1 of suit table starts as a copy of the 1NT one)
   % left-hand column: the 1 of a minor table with the 1NT table stacked below
+  \setnewarrow% the new -> arrows of the 1S table
   \noindent{\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
   \begin{tabular}[t]{@{}l@{}}
-  \begin{tabular}[t]{|l|l|l|}
-    \hline
-    \multicolumn{2}{|l|}{\bid{1d} (\bid{1c}) responses} & bid \\
+  % each response table is boxed and labelled up its left side (\sidelabel), no header row
+  \sbox{\resptabA}{\begin{tabular}[t]{|l|l|l|}
     \hline
     \ptplus{6} LV   & \suitlen{sh}{4}{+} (\suitlen{d}{4}{+}) & \cellcolor{bidforcing}\bid{1sh} (\bid{1d}) \\
     \hline
@@ -422,41 +473,39 @@
     \hline
     \ptplus{10} LV   & \suitlen{sh}{0}{3} \suitlen{c}{4}{+} & \cellcolor{bidforcing}\bid{2c} \\
     \hline
-  \end{tabular} \\\noalign{\vskip-4pt}% gap to the 1NT table: matched to the other gaps between the response tables
-  {\setlength{\tabcolsep}{3pt}% more padding than the tables above; limited by the Stayman table reaching the colour key
-  \begin{tabular}[t]{|l|l|l|}
+  \end{tabular}}\sidelabel{\bid{1d} (\bid{1c}) responses}{\resptabA} \\\noalign{\vskip-4pt}% gap to the 1NT table: matched to the other gaps between the response tables
+  {\setlength{\tabcolsep}{1.6pt}% the same padding as the tables above (was 3pt), so the table is narrower and the transfer and Stayman tables and the rule-of-20 note have more room
+  \sbox{\resptabB}{\begin{tabular}[t]{|l|l|l|}
     \hline
-    \multicolumn{2}{|l|}{1NT responses} & bid \\
-    \hline
-    \ptrange{0}{7} LV & \suitlen{shd}{5}{} & \cellcolor{bidsignoff}\bid{2SHD} \\
+    % 3/4 level first, then 2C (Stayman, in the middle: the Stayman table's Opener row is
+    % level with it and its bottom with this table's), then 2 of a suit
+    \multirow{2}{*}{\ptplus{10} LV} & \suitlen{sh}{5}{5} & \cellcolor{bidforcing}\bid{3SH} \\
+    & \suitlen{sh}{6}{+} & \cellcolor{bidsignoff}\bid{4SH} \\
     \hline
     \ptplus{8} LV & \suitlen{sh}{4}{4} & \cellcolor{bidconvention}\bid{2C}\stayman \\
     \hline
-    \multirow{2}{*}{\ptplus{10} LV} & \suitlen{sh}{5}{5} & \cellcolor{bidforcing}\bid{3SH} \\
-    & \suitlen{sh}{6}{+} & \cellcolor{bidsignoff}\bid{4SH} \\
+    \ptrange{0}{7} LV & \suitlen{shc}{5}{} & \cellcolor{bidconvention}\bid{2SHD} \\% transfers (the transfer table): 5+ S, H or C, bid the suit below it
     \hline
     \ptrange{8}{9} LV & \multirow{2}{*}{\begin{tabular}{@{}l@{}}$\approx$\,\balance{}\end{tabular}} & \cellcolor{bidinvite}\bid{2NT} \\
     \ptrange{10}{15} LV & & \cellcolor{bidsignoff}\bid{3NT} \\
     %\cline{1-1}\cline{3-3}
     %18--19 H & & \bid{6NT} \\
     \hline
-  \end{tabular}}
+  \end{tabular}}\sidelabel{1NT responses}{\resptabB}}
   \end{tabular}}\hfill
   % right-hand column: the 1 of a major table
   {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
-  \begin{tabular}[t]{|l|l|l|}
-    \hline
-    \multicolumn{2}{|l|}{1\Spade{} (1\Heart{}) responses} & bid \\
+  \sbox{\resptabC}{\begin{tabular}[t]{|l|l|l|}
     \hline
     \ptrange{0}{7} V & \begin{tabular}[t]{@{}l@{}}\suitlen{s}{5}{},\,\suit{0} or \suit{1}\end{tabular} & \cellcolor{bidsignoff}\bid{4S} \\
     \hline
     \ptrange{6}{9} RV  & \suitlen{s}{3}{}                     & \cellcolor{bidnonforcing}\bid{2S} \\
-    \ptrangeplus{10}{11} RV & \suitlen{s}{4}{}\,|\,\suitlen{s}{3}{3} & \cellcolor{bidinvite}\bid{3S}\,|\,{\setlength{\fboxsep}{0pt}\colorbox{bidforcing}{\strut new\,$\rightarrow$\,}\colorbox{bidinvite}{\strut\bid{3s}}} \\
-    \ptrangeplus{12}{15} RV & \suitlen{s}{3}{}                     & \cellcolor{bidforcing}new\,$\rightarrow$\,{\setlength{\fboxsep}{0pt}%
+    \ptrangeplus{10}{11} RV & \suitlen{s}{4}{}\,|\,\suitlen{s}{3}{3} & \cellcolor{bidinvite}\bid{3S}\,|\,{\setlength{\fboxsep}{0pt}\colorbox{bidforcing}{\strut new\,\newarrow\,}\colorbox{bidinvite}{\strut\bid{3s}}} \\
+    \ptrangeplus{12}{15} RV & \suitlen{s}{3}{}                     & \cellcolor{bidforcing}new\,\newarrow\,{\setlength{\fboxsep}{0pt}%
       % red from the 4S to the right edge of the cell: the column is as wide as the
       % 10-11 row's bid, so fill the rest of that width plus the cell padding
-      \settowidth{\dimen0}{\bid{3S}\,|\,new\,$\rightarrow$\,\bid{4s}}%
-      \settowidth{\dimen2}{new\,$\rightarrow$\,}%
+      \settowidth{\dimen0}{\bid{3S}\,|\,new\,\newarrow\,\bid{4s}}%
+      \settowidth{\dimen2}{new\,\newarrow\,}%
       \colorbox{bidsignoff}{\strut\makebox[\dimexpr\dimen0-\dimen2+\tabcolsep\relax][l]{\bid{4s}}}\hspace{-\tabcolsep}} \\
     \hline
     \ptplus{6} LV & (\suitlen{s}{4}{+}) & \cellcolor{bidforcing}(\bid{1s}) \\
@@ -464,7 +513,7 @@
     % these two rows: the cell is filled to the column width (set by the 3S | new -> 3S
     % row) and the stack is raised so it is centred on the line between the two rows
     \ptplus{10} LV & \suitlen{h}{5}{+} | \suitlen{dc}{4}{+} & \cellcolor{bidforcing}%
-      \settowidth{\dimen0}{\bid{3S}\,|\,new\,$\rightarrow$\,\bid{3s}}%
+      \settowidth{\dimen0}{\bid{3S}\,|\,new\,\newarrow\,\bid{3s}}%
       \sbox0{\footnotesize\vbox{\offinterlineskip\halign{\hfil##\hfil\cr n\cr\noalign{\kern1pt}e\cr\noalign{\kern1pt}w\cr}}}%
       % a } brace over both rows (less 1.5pt at each end), centred the same way
       \sbox2{\tikz{\draw[line width=0.5pt,decorate,decoration={brace,amplitude=2.5pt}]
@@ -478,7 +527,7 @@
     \hline
     \ptrange{6}{10} V & any & \cellcolor{bidnonforcing}\bid{1NT} \\
     \hline
-  \end{tabular}}
+  \end{tabular}}\sidelabelright{1\Spade{} (1\Heart{}) responses}{\resptabC}}
 
   % colour key in the bottom right corner: a zero-height line placed right under
   % the tables, with the key raised so its bottom lines up with the bottom of the
@@ -490,7 +539,7 @@
   % Under the tables: [t] puts the top rule on the baseline, so with no interline
   % glue it starts at the bottom of the left-hand column (the 1NT table); then 2pt
   % of space, the same as between the 1D and 1NT tables
-  \nointerlineskip\vspace{2.9pt}% matched to the gaps between the response tables
+  \nointerlineskip\vspace{3.4pt}% above the rebid row (was 2.9pt, matched to the gaps between the response tables; the spare height went here and below the row)
   % two lines of one-row tables: line 1 spread to the full width by \hfill, line 2
   % packed from the left with \tablegap between them and below line 1.
   % Line 1: who opened, the overcall, the takeout double (each as points, shape and
@@ -508,7 +557,39 @@
     Opp.\bid{1D} \\
     \hline
   \end{tabular}}%
-  \noindent\usebox{\oppbox}\connarrow
+  % opener's rebid, a line of its own above the competing lines (same box style, joined by
+  % a plain line as alternatives): after 1H - 1S, raise spades with 4+ or rebid your 6+
+  % hearts by strength, 2 | 3 | 4; balanced, 1NT | 2NT. Each bid on its colour (the last colour
+  % runs on into the cell's right padding)
+  {\setlength{\tabcolsep}{1pt}% 1pt padding (like the middle competing line) so the row fits
+  % the auction first (you opened 1H, partner responded 1S), like the Opp. and Part. boxes,
+  % with a triangle to the rebids
+  \noindent\begin{tabular}[t]{|l|}
+    \hline
+    \bid{1H}\onearrow\bid{1S} \\
+    \hline
+  \end{tabular}\connarrow
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    13--15|16--18|19--21P & \suitlen{S}{4}{+}|\suitlen{H}{6}{+} & \cellcolor{bidnonforcing}\bid{2}{\setlength{\fboxsep}{0pt}%
+      \colorbox{bidnonforcing}{\strut|}\colorbox{bidinvite}{\strut\bid{3}|}\colorbox{bidsignoff}{\strut\bid{4}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
+    \hline
+  \end{tabular}\connline
+  \begin{tabular}[t]{|l|l|l|}
+    \hline
+    12--14|18--19V & \balance{} & \cellcolor{bidnonforcing}\bid{1NT}{\setlength{\fboxsep}{0pt}%
+      \colorbox{bidnonforcing}{\strut|}\colorbox{bidinvite}{\strut\bid{2NT}\hspace{\tabcolsep}}}\hspace{-\tabcolsep} \\
+    \hline
+  \end{tabular}%
+  % "Rebids" up the right margin beside the row, like the side labels (7pt, 1.5pt clear,
+  % centred on the row); it takes no room
+  \rlap{\hspace{1.5pt}\raisebox{-\dimexpr0.5\ht\strutbox+0.5\dp\strutbox+\arrayrulewidth\relax}[0pt][0pt]{\rotatebox{90}{\makebox[0pt]{\fontsize{7}{8.4}\selectfont Rebids}}}}\par}
+  \nointerlineskip\vspace{3.4pt}% below the rebid row: the same gap as above it
+  % "Competing" up the left of the whole block (three one-row lines and the two gaps
+  % between them), like the tables' side labels: 7pt, 1.5pt clear, centred; it takes no
+  % room ([0pt][0pt]), so the lines are spaced as before
+  \noindent\llap{\raisebox{-\dimexpr1.5\ht\strutbox+1.5\dp\strutbox+3\arrayrulewidth+\connV\relax}[0pt][0pt]{\rotatebox{90}{\makebox[0pt]{\fontsize{7}{8.4}\selectfont Competing}}}\hspace{1.5pt}}%
+  \usebox{\oppbox}\connarrow
   \setlength{\tabcolsep}{1.4pt}% lines 1 and 2: a little less padding so the double's three 3/4+ suits and the new-suit box fit
   \begin{tabular}[t]{|l|l|l|}
     \hline
