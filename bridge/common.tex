@@ -168,7 +168,14 @@
 % keeps its size. The bottom of the rebid table lines up with the bottom of the
 % 1NT table: below the 2C row's baseline are its depth, 4 more rows (10+ LH x2,
 % 2NT, 3NT) and 3 rules.
+% the rule-of-20 line, V + [x] + [y] with suit-length cards for the two longest suits
+% (>= 20 goes on the next line: the whole formula is too wide for the gap); boxed before
+% the Stayman picture, as a tikzpicture nested in its overlay node would take no width.
+% The cards are 1.2x and their height and depth are ignored, so the 7.4pt leading (plus 1pt
+% after the first line) sets the line spacing (the taller cards would otherwise push the lines apart)
+\newsavebox{\ruletwentybox}
 \newcommand{\stayman}{%
+  \sbox{\ruletwentybox}{\fontsize{7}{8.4}\selectfont V\,+\,\scalebox{1.2}{\suit{\scalebox{0.7}{x}}}\,+\,\scalebox{1.2}{\suit{\scalebox{0.7}{y}}}}%
   \begin{tikzpicture}[overlay,baseline=0pt]
     \draw[->,line width=0.4pt] (2.5pt,0.3em) -- (17.8pt,0.3em);% ends just short of the table
     % x = 19.8pt: equal space to the 1NT table on the left and the colour key on the right
@@ -191,8 +198,8 @@
     % rule-of-20 note, right-aligned in the open space bounded
     % by the 1NT table, the 1S table, the bottom of the 1D table and the top of the
     % Stayman table (the shifts were measured from the render, so re-check if those tables move)
-    \node[anchor=center,inner sep=0pt,align=left,font=\fontsize{7}{8.4}\selectfont] at ([xshift=11.9pt,yshift=12.6pt]stayman.north west)
-      {open 12 if\\rule of 20};
+    \node[anchor=center,inner sep=0pt,align=left,font=\fontsize{7}{7.4}\selectfont] at ([xshift=11.9pt,yshift=12.1pt]stayman.north west)
+      {\raisebox{0.4ex}{\tiny *}open 12\\[1pt]if \raisebox{0pt}[0pt][0pt]{\usebox{\ruletwentybox}}\\$\geq$ 20};
   \end{tikzpicture}}
 % mark on the "new" bids in the 1S table, explained under the 1D table
 % Colour key for the bidding chart: a one-column table, each bid type on its colour.
@@ -365,18 +372,19 @@
     \ptrange{15}{17} V & \ntshape & \cellcolor{bidnonforcing}\bid{1NT}~|~\bid{2NT} & no \suit{0} or \suit{1}, one max \suit{2} \\
     \hline
     % one 12-21 LV for both 1 of a suit rows: set in the second row, raised half a row
-    % so it is centred on the join
-    & \suitlen{sh}{5}{+} (5+ card major) & \cellcolor{bidnonforcing}\bid{1SH} & tied:\,\Spade{} \\
+    % so it is centred on the join. The * on the 12 (zero width, over the dash like the +
+    % of \ptrangeplus) points to the rule-of-20 note by the Stayman table
+    & \suitlen{sh}{5}{+} (5+ card major) & \cellcolor{bidnonforcing}\bid{1SH} & tied:\,\Spade{} > \Heart{} > \Diamondsuit{} > \Club{} \\
     % no rule between the two 1 of a suit rows
     % a grey strip over the join of the two grey cells, so viewers don't show a seam
     % where the two rows' fills meet; "bid" is raised a row so it sits on the 1SH row's baseline; it is in
     % this row, not the one above, so this row's grey does not paint over it
-    \raisebox{\dimexpr0.5\ht\strutbox+0.5\dp\strutbox\relax}[0pt][0pt]{\ptrange{12}{21} LV} & \suitlen{dc}{3}{+} (3+ card minor) & \cellcolor{bidnonforcing}%
+    \raisebox{\dimexpr0.5\ht\strutbox+0.5\dp\strutbox\relax}[0pt][0pt]{\ptnum{12}\makebox[0pt][l]{\kern0.1pt\raisebox{0.6ex}{\tiny *}}--\makebox[\widthof{00}][l]{21} LV} & \suitlen{dc}{3}{+} (3+ card minor) & \cellcolor{bidnonforcing}%
       \makebox[0pt][l]{\hspace*{-\tabcolsep}{\color{bidnonforcing}\raisebox{\dimexpr\ht\strutbox-0.5pt\relax}[0pt][0pt]{\rule{\dimexpr\linewidth+2\tabcolsep\relax}{1pt}}}}%
       \makebox[\linewidth][l]{\bid{1DC}\hfill
         \raisebox{\dimexpr\ht\strutbox-0.5\ht2+0.5\dp2\relax}[0pt][0pt]{\usebox2}\kern1pt
         \makebox[0pt][l]{\raisebox{\dimexpr\ht\strutbox+\dp\strutbox\relax}[0pt][0pt]{\makebox[\widthof{longest}]{bid}}}longest}
-      & tied: 4-4+\,\Diamondsuit{}, 3-3\,\Club{} \\
+      & but \suitlen{s}{0}{4}\suitlen{h}{0}{4}\suitlen{d}{3}{3}\suitlen{c}{3}{3} bids \Club{} \\
     \hline
     \ptrange{5}{10} V & good 6(7+) card suit & \cellcolor{bidnonforcing}\bid{2(3+)SHD(C)} & 2/AKQ or 3/AKQJT (\crown{}) \\
     \hline
