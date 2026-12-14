@@ -37,6 +37,11 @@ Makao is a shedding game for 2+ players from Eastern Europe, similar to Crazy Ei
 
 Makao is printed on the back of the Thousand card; see the [Thousand](#thousand) section for the PDFs.
 
+## Printer margin test
+Some 4-up cards (such as the Bridge Guide) print to within 12 points (about 4 mm) of the paper's edges, so a printer that can't print that close will cut off their edges. Print this one-page test at 100% ("Actual size", no scaling): along each edge a line runs from the paper edge to 20 points inside it, and where the printed line stops, the number beside it is how far in from that edge your printer cuts off. If any edge reads more than 12, print the 4-up cards with a little scaling, or use the 1-up versions.
+
+- [letter](https://raw.githubusercontent.com/michal-dobrogost/irl-games/main/margin-test/margin-test.pdf)
+
 ## Building
 Each directory has its own scripts: build the PDFs with `./build.sh` and remove LaTeX intermediate files with `./clean.sh`.
 

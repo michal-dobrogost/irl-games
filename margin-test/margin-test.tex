@@ -1,0 +1,49 @@
+% Printer margin test, US Letter. Print at 100% / "Actual size" (no scaling).
+% Along each edge a long line runs at a shallow angle from the paper edge (0pt) to 20pt
+% inside it, with a tick every 0.5pt of distance and a number every 1pt (the numbers are
+% printed well inside the page). Where the printed line stops, read the number beside it:
+% that is how far in from that edge the printer cuts off (1pt = 1/72 in, about 0.35mm).
+% Build: ./build.sh (or pdflatex margin-test.tex)
+\documentclass{article}
+\usepackage[letterpaper,margin=0pt]{geometry}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\pagestyle{empty}
+
+% \edgegauge{start}{step}{inward}{along}{label at}{anchor}: a gauge along one edge.
+%   start: the point on the edge where distance 0 is (a coordinate)
+%   step:  the vector along the edge for 1pt of distance
+%   inward: the unit vector pointing into the page
+%   label at: how far inside the page the numbers go; anchor: the numbers' anchor
+\newcommand{\edgegauge}[5]{%
+  \draw[line width=0.4pt] (#1) -- ($(#1)+20*(#2)+20*(#3)$);
+  \foreach \d in {0,0.5,...,20} {
+    \pgfmathsetmacro{\tick}{mod(\d,1)==0 ? 3 : 1.5}
+    \draw[line width=0.3pt] ($(#1)+\d*(#2)+\d*(#3)-\tick*(#3)$) -- ($(#1)+\d*(#2)+\d*(#3)+\tick*(#3)$);
+  }
+  \foreach \d in {0,...,20} {
+    \draw[line width=0.2pt,gray,dash pattern=on 0.6pt off 1pt]
+      ($(#1)+\d*(#2)+\d*(#3)+3*(#3)$) -- ($(#1)+\d*(#2)+#4*(#3)$);
+    \node[#5,inner sep=1pt,font=\fontsize{7}{8}\selectfont] at ($(#1)+\d*(#2)+#4*(#3)$) {\d};
+  }}
+
+\begin{document}
+\noindent\begin{tikzpicture}[remember picture,overlay,x=1pt,y=1pt]
+  \usetikzlibrary{calc}
+  % left and right edges: 30pt down the page for each 1pt in from the edge
+  \edgegauge{$(current page.north west)+(0,-60)$}{0,-30}{1,0}{40}{anchor=west}
+  \edgegauge{$(current page.north east)+(0,-60)$}{0,-30}{-1,0}{40}{anchor=east}
+  % top and bottom edges: 20pt along the edge for each 1pt in
+  \edgegauge{$(current page.north west)+(90,0)$}{20,0}{0,-1}{40}{anchor=north}
+  \edgegauge{$(current page.south west)+(90,0)$}{20,0}{0,1}{40}{anchor=south}
+  \node[align=center,text width=300pt,font=\small] at (current page.center) {%
+    \textbf{Printer margin test}\par\medskip
+    Print at 100\% (``Actual size'', no scaling).\par\smallskip
+    Along each edge a line runs from the paper edge (0) to 20pt inside it.
+    Where the printed line stops, the number beside it is how far in from that
+    edge your printer cuts off, in points (1pt = 1/72\,in $\approx$ 0.35\,mm).\par\smallskip
+    Ticks every 0.5pt; numbers every 1pt.};
+\end{tikzpicture}
+\end{document}
