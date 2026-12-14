@@ -179,11 +179,11 @@
   \begin{tikzpicture}[overlay,baseline=0pt]
     % the arrow in the competing section's style: a 0.4pt line and a triangle whose tip
     % touches the table, at the middle of the row (level with the middle of the Opener row)
-    \fill (2.5pt,0.5\ht\strutbox-0.5\dp\strutbox-0.2pt) rectangle (51.6pt-\connhead+0.1pt,0.5\ht\strutbox-0.5\dp\strutbox+0.2pt);
-    \fill (51.6pt-\connhead,0.5\ht\strutbox-0.5\dp\strutbox+0.5\connbase) -- (51.6pt,0.5\ht\strutbox-0.5\dp\strutbox) -- (51.6pt-\connhead,0.5\ht\strutbox-0.5\dp\strutbox-0.5\connbase) -- cycle;
-    % x = 51.6pt: the 1NT table ends 12.24pt right of the arrow's start; then a 3.8pt gap
-    % (for the = from 2SHD), the transfer table, and ~2.9pt gaps either side of this one
-    \node[anchor=south west,inner sep=0pt,outer sep=0pt] (stayman) at (51.6pt,
+    \fill (2.5pt,0.5\ht\strutbox-0.5\dp\strutbox-0.2pt) rectangle (50.92pt-\connhead+0.1pt,0.5\ht\strutbox-0.5\dp\strutbox+0.2pt);
+    \fill (50.92pt-\connhead,0.5\ht\strutbox-0.5\dp\strutbox+0.5\connbase) -- (50.92pt,0.5\ht\strutbox-0.5\dp\strutbox) -- (50.92pt-\connhead,0.5\ht\strutbox-0.5\dp\strutbox-0.5\connbase) -- cycle;
+    % x = 50.92pt: the 1NT table ends 12.24pt right of the arrow's start; then a 3.8pt gap
+    % (for the = from 2SHD), the transfer table, and ~2.35pt gaps either side of this one
+    \node[anchor=south west,inner sep=0pt,outer sep=0pt] (stayman) at (50.92pt,
         -\dimexpr\dp\strutbox+3\ht\strutbox+3\dp\strutbox+3\arrayrulewidth\relax)
       {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
        \begin{tabular}[b]{|l|l|}
@@ -199,7 +199,7 @@
        \end{tabular}};
     % transfers, left of the Stayman table and under the arrow (3 rows, bottom-aligned with
     % it), in one column: responder's bid (artificial, blue) -> opener's completion (grey),
-    % ordered S, H, D by responder's bid. An = joins the 2SHD bid of the 1NT table (one row
+    % ordered H, D, S by responder's bid (as the 2HDS bid of the 1NT table). An = joins the 2SHD bid of the 1NT table (one row
     % below the 2C, level with the top transfer row) to it, across the gap
     \fill (12.24pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth+0.55pt) rectangle (16.04pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth+0.95pt);
     \fill (12.24pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth-0.55pt) rectangle (16.04pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth-0.95pt);
@@ -211,16 +211,16 @@
        \def\xfer##1##2{\cellcolor{bidconvention}\makebox[\widthof{\bid{2H}}][l]{\bid{##1}}\xferarrow{\setlength{\fboxsep}{0pt}\colorbox{bidnonforcing}{\strut\makebox[\widthof{\bid{3C}}][l]{\bid{##2}}\hspace{\tabcolsep}}}\hspace{-\tabcolsep}}%
        \begin{tabular}[b]{|l|}
          \hline
-         \xfer{2S}{3C} \\
-         \hline
          \xfer{2H}{2S} \\
          \hline
          \xfer{2D}{2H} \\
          \hline
+         \xfer{2S}{3C} \\
+         \hline
        \end{tabular}};
     % rule-of-20 note (8.5pt: as big as the gap allows, ~2.5pt clear all round), lines centred, centred between the 1NT and 1S tables and between the
     % bottom of the 1D table and the 2C arrow (the shifts were measured from the render, so re-check if tables move)
-    \node[anchor=center,inner sep=0pt,align=center,font=\fontsize{8.5}{9}\selectfont] (rule20) at ([xshift=-17.84pt,yshift=9.26pt]stayman.north west)
+    \node[anchor=center,inner sep=0pt,align=center,font=\fontsize{8.5}{9}\selectfont] (rule20) at ([xshift=-17.55pt,yshift=9.26pt]stayman.north west)
       {\raisebox{0.4ex}{\fontsize{6}{6}\selectfont *}open 12 if\\[1.2pt]\raisebox{0pt}[0pt][0pt]{\usebox{\ruletwentybox}}\\$\geq$ 20};
   \end{tikzpicture}}
 % mark on the "new" bids in the 1S table, explained under the 1D table
@@ -464,8 +464,10 @@
     \hline
     \ptplus{6} LV   & \suitlen{sh}{4}{+} (\suitlen{d}{4}{+}) & \cellcolor{bidforcing}\bid{1sh} (\bid{1d}) \\
     \hline
-    \ptrange{6}{10} V   & & \cellcolor{bidnonforcing}\bid{1NT} \\
-    \ptrange{11}{12} V  & \suitlen{sh}{0}{3} \balance{} & \cellcolor{bidinvite}\bid{2NT} \\
+    % 1NT on its own row (approximately balanced); 2NT and 3NT share a balanced shape
+    \ptrange{6}{10} V   & \suitlen{sh}{0}{3} $\approx$\,\balance{} & \cellcolor{bidnonforcing}\bid{1NT} \\
+    \hline
+    \ptrange{11}{12} V  & \multirow{2}{*}{\suitlen{sh}{0}{3} \balance{}} & \cellcolor{bidinvite}\bid{2NT} \\
     \ptrange{13}{15} V  & & \cellcolor{bidsignoff}\bid{3NT} \\
     \hline
     \ptrange{6}{9} RV  & \suitlen{sh}{0}{3} \suitlen{d}{4}{+} (\suitlen{c}{5}{+}) & \cellcolor{bidnonforcing}\bid{2d} (\bid{2c}) \\
@@ -484,9 +486,10 @@
     \hline
     \ptplus{8} LV & \suitlen{sh}{4}{4} & \cellcolor{bidconvention}\bid{2C}\stayman \\
     \hline
-    \ptrange{0}{7} LV & \suitlen{shc}{5}{} & \cellcolor{bidconvention}\bid{2SHD} \\% transfers (the transfer table): 5+ S, H or C, bid the suit below it
+    \ptrange{0}{7} LV & \suitlen{shc}{5}{} & \cellcolor{bidconvention}\bid{2HDS} \\% transfers (the transfer table): S->2H, H->2D, C->2S, in the shape's order
     \hline
-    \ptrange{8}{9} LV & \multirow{2}{*}{\begin{tabular}{@{}l@{}}$\approx$\,\balance{}\end{tabular}} & \cellcolor{bidinvite}\bid{2NT} \\
+    % shape: none of the shapes above
+    \ptrange{8}{9} LV & \multirow{2}{*}{\begin{tabular}{@{}l@{}}none\\above\end{tabular}} & \cellcolor{bidinvite}\bid{2NT} \\
     \ptrange{10}{15} LV & & \cellcolor{bidsignoff}\bid{3NT} \\
     %\cline{1-1}\cline{3-3}
     %18--19 H & & \bid{6NT} \\
@@ -527,7 +530,13 @@
     \hline
     \ptrange{6}{10} V & any & \cellcolor{bidnonforcing}\bid{1NT} \\
     \hline
-  \end{tabular}}\sidelabelright{1\Spade{} (1\Heart{}) responses}{\resptabC}}
+  \end{tabular}}%
+  % the 1D table's 4-4 major tiebreak, "S4 H4 bids H", up the gap between the 1D and 1S tables
+  % (~7.05pt wide, measured), 6.5pt, centred in the gap, from 1.5pt below the tables' top;
+  % no room taken
+  \sbox0{\fontsize{6.5}{7.8}\selectfont\suitlen{s}{4}{4}\suitlen{h}{4}{4} bids \Heart{}}%
+  \llap{\raisebox{-\dimexpr\wd0+1.5pt\relax}[0pt][0pt]{\rotatebox{90}{\usebox0}}\hspace{\dimexpr(7.05pt-\ht0-\dp0)/2\relax}}%
+  \sidelabelright{1\Spade{} (1\Heart{}) responses}{\resptabC}}
 
   % colour key in the bottom right corner: a zero-height line placed right under
   % the tables, with the key raised so its bottom lines up with the bottom of the
@@ -539,7 +548,7 @@
   % Under the tables: [t] puts the top rule on the baseline, so with no interline
   % glue it starts at the bottom of the left-hand column (the 1NT table); then 2pt
   % of space, the same as between the 1D and 1NT tables
-  \nointerlineskip\vspace{3.4pt}% above the rebid row (was 2.9pt, matched to the gaps between the response tables; the spare height went here and below the row)
+  \nointerlineskip\vspace{3.15pt}% above the rebid row (was 2.9pt, matched to the gaps between the response tables; the spare height went here and below the row)
   % two lines of one-row tables: line 1 spread to the full width by \hfill, line 2
   % packed from the left with \tablegap between them and below line 1.
   % Line 1: who opened, the overcall, the takeout double (each as points, shape and
@@ -584,7 +593,7 @@
   % "Rebids" up the right margin beside the row, like the side labels (7pt, 1.5pt clear,
   % centred on the row); it takes no room
   \rlap{\hspace{1.5pt}\raisebox{-\dimexpr0.5\ht\strutbox+0.5\dp\strutbox+\arrayrulewidth\relax}[0pt][0pt]{\rotatebox{90}{\makebox[0pt]{\fontsize{7}{8.4}\selectfont Rebids}}}}\par}
-  \nointerlineskip\vspace{3.4pt}% below the rebid row: the same gap as above it
+  \nointerlineskip\vspace{3.15pt}% below the rebid row: the same gap as above it
   % "Competing" up the left of the whole block (three one-row lines and the two gaps
   % between them), like the tables' side labels: 7pt, 1.5pt clear, centred; it takes no
   % room ([0pt][0pt]), so the lines are spaced as before
@@ -606,7 +615,7 @@
   \end{tabular}\connline
   \begin{tabular}[t]{|l|l|l|}
     \hline
-    13+RV & \suitlen{d}{0}{1}\,\suitlen{s}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{h}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{c}{\textcolor{suitlengray}{3}}{\textbf{4+}} & \cellcolor{bidforcing}\dblX \\
+    13+RV & \suitlen{d}{\textbf{0}}{\textcolor{suitlengray}{2}}\,\suitlen{s}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{h}{\textcolor{suitlengray}{3}}{\textbf{4+}}\suitlen{c}{\textcolor{suitlengray}{3}}{\textbf{4+}} & \cellcolor{bidforcing}\dblX \\
     \hline
   \end{tabular}\par
   % middle line: your rebid by strength after you overcalled 1S and partner cuebid 2D
