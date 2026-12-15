@@ -174,55 +174,79 @@
 % The cards are 1.2x and their height and depth are ignored, so the 7.4pt leading (plus 1pt
 % after the first line) sets the line spacing (the taller cards would otherwise push the lines apart)
 \newsavebox{\ruletwentybox}
+% The transfer and Stayman tables are boxed first so their widths are known: they are
+% spaced so the three gaps (1NT table | transfers | Stayman | colour key) are equal. The key
+% is flush right, so how far it is from the 2C depends on the paper size: the positions of
+% the 2C, the 1NT table's right edge and the key are saved to the .aux and read back on the
+% next run (build.sh runs twice).
+\newsavebox{\xferbox}\newsavebox{\staymanbox}
+\newlength{\staymanx}\newlength{\xferx}\newlength{\ntrightx}\newlength{\staymangap}
+\providecommand{\staymanorigin}{0}\providecommand{\colorkeyleft}{0}\providecommand{\ntrespright}{0}
 \newcommand{\stayman}{%
   \sbox{\ruletwentybox}{\fontsize{8.5}{10.2}\selectfont V\,+\,\scalebox{1.2}{\suit{\scalebox{0.9}{x}}}\,+\,\scalebox{1.2}{\suit{\raisebox{0.15ex}{\scalebox{0.9}{y}}}}}%
+  % transfers, left of the Stayman table and under the arrow (3 rows, bottom-aligned with
+  % it), in one column: responder's bid (artificial, blue) -> opener's completion (grey),
+  % ordered H, D, S by responder's bid (as the 2HDS bid of the 1NT table)
+  \sbox{\xferbox}{\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
+     % both bids in fixed widths (the widest of each column), so the arrows line up and the
+     % grey fills to the right edge on every row
+     \def\xfer##1##2{\cellcolor{bidconvention}\makebox[\widthof{\bid{2H}}][l]{\bid{##1}}\xferarrow{\setlength{\fboxsep}{0pt}\colorbox{bidnonforcing}{\strut\makebox[\widthof{\bid{3C}}][l]{\bid{##2}}\hspace{\tabcolsep}}}\hspace{-\tabcolsep}}%
+     \begin{tabular}[b]{|l|}
+       \hline
+       \xfer{2H}{2S} \\
+       \hline
+       \xfer{2D}{2H} \\
+       \hline
+       \xfer{2S}{3C} \\
+       \hline
+     \end{tabular}}%
+  \sbox{\staymanbox}{\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
+     \begin{tabular}[b]{|l|l|}
+       \hline
+       Opener & rebid \\% the arrow from the 2C points at this row
+       \hline
+       \suitlen{h}{4}{+} & \cellcolor{bidnonforcing}\bid{2H} \\
+       \hline
+       \suitlen{s}{4}{+} & \cellcolor{bidnonforcing}\bid{2S} \\
+       \hline
+       \suitlen{sh}{0}{3} & \cellcolor{bidconvention}\bid{2D} \\
+       \hline
+     \end{tabular}}%
+  % x of the 1NT table's right edge, then the gap: a third of the space left between it
+  % and the key's left edge (\pdflastxpos is in sp); the old fixed layout until the
+  % positions are known
+  \ifnum\colorkeyleft=0
+    \setlength{\ntrightx}{12.24pt}\setlength{\staymangap}{2.3pt}%
+  \else
+    \setlength{\ntrightx}{\dimexpr\ntrespright sp-\staymanorigin sp\relax}%
+    \setlength{\staymangap}{\dimexpr(\colorkeyleft sp-\staymanorigin sp-\ntrightx-\wd\xferbox-\wd\staymanbox)/3\relax}%
+  \fi
+  \setlength{\xferx}{\dimexpr\ntrightx+\staymangap\relax}%
+  \setlength{\staymanx}{\dimexpr\xferx+\wd\xferbox+\staymangap\relax}%
   \begin{tikzpicture}[overlay,baseline=0pt]
     % the arrow in the competing section's style: a 0.4pt line and a triangle whose tip
     % touches the table, at the middle of the row (level with the middle of the Opener row)
-    \fill (2.5pt,0.5\ht\strutbox-0.5\dp\strutbox-0.2pt) rectangle (50.92pt-\connhead+0.1pt,0.5\ht\strutbox-0.5\dp\strutbox+0.2pt);
-    \fill (50.92pt-\connhead,0.5\ht\strutbox-0.5\dp\strutbox+0.5\connbase) -- (50.92pt,0.5\ht\strutbox-0.5\dp\strutbox) -- (50.92pt-\connhead,0.5\ht\strutbox-0.5\dp\strutbox-0.5\connbase) -- cycle;
-    % x = 50.92pt: the 1NT table ends 12.24pt right of the arrow's start; then a 3.8pt gap
-    % (for the = from 2SHD), the transfer table, and ~2.35pt gaps either side of this one
-    \node[anchor=south west,inner sep=0pt,outer sep=0pt] (stayman) at (50.92pt,
+    \fill (2.5pt,0.5\ht\strutbox-0.5\dp\strutbox-0.2pt) rectangle (\staymanx-\connhead+0.1pt,0.5\ht\strutbox-0.5\dp\strutbox+0.2pt);
+    \fill (\staymanx-\connhead,0.5\ht\strutbox-0.5\dp\strutbox+0.5\connbase) -- (\staymanx,0.5\ht\strutbox-0.5\dp\strutbox) -- (\staymanx-\connhead,0.5\ht\strutbox-0.5\dp\strutbox-0.5\connbase) -- cycle;
+    % after the 1NT table: a gap (crossed by the = from 2SHD), the transfer table, a gap,
+    % this table, and a gap to the key, all three gaps equal
+    \node[anchor=south west,inner sep=0pt,outer sep=0pt] (stayman) at (\staymanx,
         -\dimexpr\dp\strutbox+3\ht\strutbox+3\dp\strutbox+3\arrayrulewidth\relax)
-      {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
-       \begin{tabular}[b]{|l|l|}
-         \hline
-         Opener & rebid \\% the arrow from the 2C points at this row
-         \hline
-         \suitlen{h}{4}{+} & \cellcolor{bidnonforcing}\bid{2H} \\
-         \hline
-         \suitlen{s}{4}{+} & \cellcolor{bidnonforcing}\bid{2S} \\
-         \hline
-         \suitlen{sh}{0}{3} & \cellcolor{bidconvention}\bid{2D} \\
-         \hline
-       \end{tabular}};
-    % transfers, left of the Stayman table and under the arrow (3 rows, bottom-aligned with
-    % it), in one column: responder's bid (artificial, blue) -> opener's completion (grey),
-    % ordered H, D, S by responder's bid (as the 2HDS bid of the 1NT table). An = joins the 2SHD bid of the 1NT table (one row
-    % below the 2C, level with the top transfer row) to it, across the gap
-    \fill (12.24pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth+0.55pt) rectangle (16.04pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth+0.95pt);
-    \fill (12.24pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth-0.55pt) rectangle (16.04pt,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth-0.95pt);
-    \node[anchor=south west,inner sep=0pt,outer sep=0pt] at (16.04pt,
+      {\usebox{\staymanbox}};
+    % An = joins the 2SHD bid of the 1NT table (one row below the 2C, level with the top
+    % transfer row) to the transfer table, across the gap
+    \fill (\ntrightx,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth+0.55pt) rectangle (\xferx,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth+0.95pt);
+    \fill (\ntrightx,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth-0.55pt) rectangle (\xferx,0.5\ht\strutbox-1.5\dp\strutbox-\ht\strutbox-\arrayrulewidth-0.95pt);
+    \node[anchor=south west,inner sep=0pt,outer sep=0pt] at (\xferx,
         -\dimexpr\dp\strutbox+3\ht\strutbox+3\dp\strutbox+3\arrayrulewidth\relax)
-      {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
-       % both bids in fixed widths (the widest of each column), so the arrows line up and the
-       % grey fills to the right edge on every row
-       \def\xfer##1##2{\cellcolor{bidconvention}\makebox[\widthof{\bid{2H}}][l]{\bid{##1}}\xferarrow{\setlength{\fboxsep}{0pt}\colorbox{bidnonforcing}{\strut\makebox[\widthof{\bid{3C}}][l]{\bid{##2}}\hspace{\tabcolsep}}}\hspace{-\tabcolsep}}%
-       \begin{tabular}[b]{|l|}
-         \hline
-         \xfer{2H}{2S} \\
-         \hline
-         \xfer{2D}{2H} \\
-         \hline
-         \xfer{2S}{3C} \\
-         \hline
-       \end{tabular}};
+      {\usebox{\xferbox}};
     % rule-of-20 note (8.5pt: as big as the gap allows, ~2.5pt clear all round), lines centred, centred between the 1NT and 1S tables and between the
-    % bottom of the 1D table and the 2C arrow (the shifts were measured from the render, so re-check if tables move)
-    \node[anchor=center,inner sep=0pt,align=center,font=\fontsize{8.5}{9}\selectfont] (rule20) at ([xshift=-17.55pt,yshift=9.26pt]stayman.north west)
+    % bottom of the 1D table and the 2C arrow (the shifts were measured from the render, so re-check if tables move;
+    % x is fixed, so it stays put when the Stayman table moves)
+    \node[anchor=center,inner sep=0pt,align=center,font=\fontsize{8.5}{9}\selectfont] (rule20) at ([yshift=9.26pt]33.37pt,0 |- stayman.north)
       {\raisebox{0.4ex}{\fontsize{6}{6}\selectfont *}open 12 if\\[1.2pt]\raisebox{0pt}[0pt][0pt]{\usebox{\ruletwentybox}}\\$\geq$ 20};
-  \end{tikzpicture}}
+  \end{tikzpicture}%
+  \pdfsavepos\write\csname @auxout\endcsname{\gdef\string\staymanorigin{\the\pdflastxpos}}}
 % mark on the "new" bids in the 1S table, explained under the 1D table
 % Colour key for the bidding chart: a one-column table, each bid type on its colour.
 % 7pt, with rows cut so its 5 rows are as tall as the Stayman table's 4 (5 rows and 6
@@ -235,7 +259,7 @@
     \hline
     \cellcolor{bidforcing}Forcing --- must bid again\\
     \hline
-    \cellcolor{bidinvite}Invite --- bid game if strong \\
+    \cellcolor{bidinvite}Invite --- upper P: bid game\\
     \hline
     \cellcolor{bidnonforcing}Non-Forcing --- pass or bid \\
     \hline
@@ -494,7 +518,7 @@
     %\cline{1-1}\cline{3-3}
     %18--19 H & & \bid{6NT} \\
     \hline
-  \end{tabular}}\sidelabel{1NT responses}{\resptabB}}
+  \end{tabular}}\sidelabel{1NT responses}{\resptabB}\pdfsavepos\write\csname @auxout\endcsname{\gdef\string\ntrespright{\the\pdflastxpos}}}
   \end{tabular}}\hfill
   % right-hand column: the 1 of a major table
   {\setlength{\tabcolsep}{1.6pt}\renewcommand{\arraystretch}{1.0}%
@@ -542,7 +566,7 @@
   % the tables, with the key raised so its bottom lines up with the bottom of the
   % left-hand column (the 1NT table) and the layout below is unchanged
   \nointerlineskip
-  \noindent\makebox[\linewidth][r]{\sbox0{\colorkey}\raisebox{\dp0}[0pt][0pt]{\usebox0}}
+  \noindent\makebox[\linewidth][r]{\sbox0{\colorkey}\raisebox{\dp0}[0pt][0pt]{\pdfsavepos\write\csname @auxout\endcsname{\gdef\string\colorkeyleft{\the\pdflastxpos}}\usebox0}}
 
   % competitive bidding: what to do when an opponent opened 1D before you.
   % Under the tables: [t] puts the top rule on the baseline, so with no interline
