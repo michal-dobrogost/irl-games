@@ -32,6 +32,7 @@ If partner knows you have a card (eg. you opened with Q in QJ10x) and you only h
 When finessing lead high. Your 10 may be equivalent to QJ in partner allowing him to play low allowing you to take the hand and lead another finesse again.
 
 Draw trump unless there's a reason not to.
+Don't draw top trump if it's the only one outstanding.
 
 Never lead away from the ace: Axxx play x as it let's opponent cash K.
 
@@ -75,6 +76,9 @@ It becomes risky to bid after opponents bid 1NT because they have so much streng
 Breaking ties:
 - responding 4-4 lower ranking
 
+Stopper: a card that takes control back from opponent with long strong suit (eg. A or Kx)
+- Remember that as declarer we get to play last so AQx is actually a double stopper since we play last we can decide which card to play and trap K
+
 
 Bidding: Opening
 ----------------
@@ -105,7 +109,7 @@ Pass: 0-5 TP (with exceptions) => 6+ TP must make a bid.
 
 Raising partner's major suit opening:
 a) 2S/2H (raise): 6-9 TP, 3+ trumps
-b) 3S/3H (jump-raise): 10-11 TP, 3+ trumps
+b) 3S/3H (jump-raise): 10-11 TP, 4+ trumps (with 3 trumps bid new suit then 3S/H)
 c) 4S/4H: Weak freak: 5+ trumps, singleton or void, 0-7 HCP
    - Takes away bidding room from opponents
    - Our failed contract likely to score better than allowing opponent's to find contract.
@@ -136,7 +140,7 @@ Pass: 0-5 TP => 6+ TP must make a bid.
 
 Assuming partner bid 1♢ try to find a major fit (priority order):
 (a) 1♠/1♡: 6+ TP, 4+ cards in suit
-(b) 1♢ response to 1♣: 12+ TP, 4+ ♢ and longer than major suits (partner will then bid 4+ card major if they have one)
+(b) 1♢ response to 1♣: 12+ TP, 4+ ♢ and longer than major suits (partner will then bid 4+ card major if they have one) TODO
 All other bids deny 4 card major suit
 (c) 1NT: 6-10 HCP, balanced hand
 (d) 2NT: 11-12 HCP, balanced hand
@@ -147,43 +151,76 @@ All other bids deny 4 card major suit
 
 Bidding: Responding to 1NT
 --------------------------
-Distribution of opening with 1NT bid: 4333 20%   4432 50%   5332 30%
+Opening 4333  4432  5332
+         20%   50%   30%
 
-(a) 2♠/2♡/2♢ (signoff): 0-7 TP, 5+ card suit
-    "better play with trumps given my bad hand"
-(b) 3♠/3♡ (invite): 10+ TP, exactly 5 card major
+(a) 2♠/2♡/2♢ (signoff): 0-7 TP, 5+ card suit (60% chance of fit)
+    "weak hand - better play with trumps"
+(b) 3♠/3♡ (forcing): 10+ TP, exactly 5 card major
+    respond: 3N with no fit, 4♠♡ with fit
 (c) 4♠/4♡ (signoff): 10+ TP, 6+ card major
-(d) 2♣ (stayman convention): 8+ TP, exactly 4 cards in a major
-    "What are your 4+ card majors" response (2♠/2♡ - indicates major, 2♢ - no 4+ card major)
+(d) 2♣ (stayman convention): 8+ TP, exactly 4 cards in a major(s) (not 5+)
+    "what are your 4+ card majors?"
+    response: 2♠/2♡ - indicates major (lower on tie), 2♢ - no 4+ card major
 When none of the above apply (thus ~ balanced hand):
 (d) pass(signoff): 0-7 TP
-(e) 2NT (invite): 8-9 TP (good means have some length)
-(f) 3NT (signoff): 10-17 TP
+(e) 2NT (invite): 8-9 TP (good 8 => some shape)
+    response: pass or 3N 16-17 (good 16 => shape or tens)
+(f) 3NT (signoff): 10-15 TP
+(g) 6NT: 18-19 TP
 
-Opening Lead
-------------
+Overcall: After Opponent Opened Bidding
+----------------------------------------
+Why compete for the contract?
+1) the hand may belong to your side (you are stronger)
+2) Use up bidding space (pre-emptive / disruptive value)
+3) Push your opponents higher - they may go down
+4) Suggest an opening lead to partner
+5) May lead to a good sacrifice - we go down and score better than them making their contract
+
+1-level: 12+ TP, 5+ suit
+1-level: 8+ TP, 5+ suit, good suit (2/3, 3/5), the more HCP is above 8 the weaker suit you can have
+2-level: opening strength, 5+ suit, good suit!
+1NT: shows opening 1NT + stopper in opponents bid suit
+jump overcall: equivalent to same-level opening pre-empt
+   eg. 2H over 1C: 6 good hearts, 3C over 1S: 7 good clubs, can't bid 2C over 1H with 6 good clubs - this is not a jump and needs 8+ TP
+
+Takeout Double
+--------------
+approx. 1 or 2 level = takeout double, 3-level+ = penalty double
+count SH points since partner will be first to bid
+shows support for all suits except the one bid by our opponents (4+ in each suit, rarely 3+)
+X(double) (forcing unless cancelled by opponent's bid): opening strength, 4+ in each suit not bid by opponent
+    - with more HCP can relax 4+ in each suit to 3+
+
+
+Opening Leads
+-------------
 Against Suit Contracts, best leads:
-(1) AK: lead A, then potentially K depending on what you see in dummy etc
-(2a) Top of 2 honor sequence (K from KQxx)
+(1) A from AKxx (reveal dummy, get signal from partner, then decide what to do - maybe K)
+(2a) Top of 2 honor sequence (Q from QJxx) (knock out high cards to promote, prevent declarer from winning trick with low card)
 (2b) Singleton (x from x): you will get a ruff immediately
 (2c) Suit bid by partner
 Additional leads:
-(3) 4th best from a long suit with at least one honor (but not bare A)
+(3) 4th best from longest suit with at least one honor (but not A from Axxx - leading A lets K in, you need to wait)
 (4) Top of doubleton (Q from Qx): this is a weaker lead
 Bad leads (find a lead in a different suit instead):
 - lead A no K: confuses partner expecting you to have K, sets up oponnents K/Q.
 - lead in suit with bare ace (Axxx lead x) in suit contract: allows opponents to cash K.
 - lead unsupported honors (Kxx lead K)
 
-Against NT contracts, best leads:
-(1a) Top of honor sequence (Q from QJTxx): promotes and develops through length
+Against NT contracts, best leads (priority: develop longest suit):
+(1a) Top of 3+ honor sequence (Q from QJTxx): promotes and develops through length
 (1b) Suit bid by partner (Q from ♠Qx if partner bid ♠)
-(2) 4th best from long suit with at least one honor (5 from ♠KJ753 if ♠ is longest): hopefully partner has honor which promotes your honors.
+(2) 4th best from longest suit with at least one honor (5 from ♠KJ753 if ♠ is longest): hopefully partner has honor which promotes your honors.
+    A from Axxx is OK in NT
 
 Giving up trick in led suit is OK in NT but avoid in suit contract.
 With ♠ AQ962 ♡ xx ♢	KQJ ♣ xxx:
   against ♡ contract lead ♢K: avoid loosing trick.
   against NT lead 4th best ♠6: declarer may have stopper which will set up your ♠s.
+
+8 ever, 9 never: if missing queen in 8 card fit finesse, 9 card fit no finesse
 
 
 Defending

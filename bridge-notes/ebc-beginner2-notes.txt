@@ -1,0 +1,227 @@
+Glossary
+-------
+M - Major
+m - Minor
+S - Spade
+H - Heart
+D - Diamond
+C - Club
+NT - No Trump
+
+5 to the AJ - 5 card suit with A and J as the only high cards
+
+Bidding
+-------
+Stopper: a holding that keeps the opponents from cashing a suit *right away*
+eg. Kx is a stopper on lead, Qxx is not.
+
+Average hand has 1 ten, so 2+ is making the hand better.
+
+NT response: HCP+length
+NT bid: HCP
+
+Introducing a suit is 4+ cards in suit (except opening 1C)
+
+Will play minors at part-score often.
+
+If we have 5 and 4 card suits we tend to bid them both if first one doesn't match.
+
+Bidding: Opening
+----------------
+Balanced:
+  12-14 H: 1z -> 1y -> 1NT
+  15-17 H: 1NT
+  18-19 H: 1z -> 1y -> 2NT
+  20-21 H: 2NT
+
+Open 2C only if:
+a) balanced, 22+ H (common bidding pattern: 2c -> 2d -> 2N (showing 22-24 H))
+b) big suit, 8.5 tricks in hand (eg. S KQJTxx H AKxx D Ax C x, tricks: 5 + 2 + 2 + 0 = 9)
+   (Kx is example of a 0.5 trick - sometimes we get it sometimes no)
+
+open 12- HCP hand with rule of 20: if HCP + length of longest suit + length of second longest >= 20.
+
+Raising over SH levels: 6-9, 10-12, 13-15 (this must be because of 12 point opening) TODO : this is different than beginner I
+
+put hand in a cat min/med/max hands when opening
+
+Dummy points: 5/3/1 with 4 card support, 3/2/1 with 3 card support
+
+Modern bidding puts a lot of emphasis on distinguishing 8 vs 9 card fits: less bad splits, more ruffing,
+
+Game try: 1S-2S-3D (3D is a game try showing diamond strength but treated just like an invitational 3S
+
+Third seat: you can open lighter
+Fourth seat: if everyone passed, rule of 15 (high cards + spades) b/c spade suit dominates bidding.
+
+law of total tricks: the more trumps you have the more you should compete
+
+short honors: -1 P (eg. K or Qx)
+
+Rebid (opener's 2nd bid)
+------------------------
+Rebid hand has three ranges: 13-15 (min), 16-18 (med), 19-21 (max)
+
+Raises limit responders hand so opener is a good position to guage partnership strength.
+Reponder bidding a new suit does not limit their hand! They can be unlimited because they are forcing.
+
+Rebid After Raise
+-----------------
+1S-2S (shows 6-9[10 with 3 trump] RV, 3 trumps):
+- with min hand: pass
+  KTxxx Axx Qxx Ax
+- with max hand: 4S
+  AKxxxx KQx AJx x
+- with med hand:
+  a) 3S (invite): partner to bid 4S with upper of her range (8-10)
+     KQxxx KJx x AQJx
+  b) bid new suit (invite): show new suit and invite as above
+     KQxxx KJxx x AQJ
+
+1m-2m (shows: 6-9[bad 10], 5+Cs, 4+Ds):
+- min hand: pass
+  QJx Kx KJxx Axxx
+- 18-19 balanced: 2NT (invite) (responder bids to 3NT with points but even without balanced hand)
+  KTx KQx AQJxx Kx
+- 16-18, 6+ m: 3m (invite)
+  KQ x KQTxxx AQ
+      \__be willing to take risks playing 3NT: partner may have H stopper, opp. may not play hearts, may be balanced etc.
+- 17+ LV, 4+ new suit: 2S (forcing, not looking for fit, partner ruled out 4Ss in response)
+  AJTx x KQJxx KQx
+
+1D-1N
+
+new suit TODO
+1D-1H TODO
+1C-1S TODO
+
+Rebid After Limit Raise
+-----------------------
+1S-3S (shows: 11ish: good 10 - bad 12 RV, 4 trumps):
+- 13, bad 14 LV: pass
+  QJxxx Kxx Kx Kxx
+- good 14 - 20 LV: 4S
+  KJxxx KJx AQT Qx
+- 20+ LV: investigate slam
+  AQJxxx AK xx AJ
+       \_these two low cards are much stronger once a fit is confirmed
+         when we bid 1S we are conservative with estimating the strength of long suits
+
+1D-3D (shows: 11ish: strong 10 - bad 12, 5+Ds [at most 3M - would have been bid]):
+- pass: with bare minimum
+- with a little extra, ~balanced, values in each suit: 3NT
+  Kx AJx KTxxx QJx (this hand is extra good because have a stopper in each suit)
+          \__a lot of tricks from diamonds in NT with fit with partner
+- with values in bid suit but lacking stopper in other major: 3H (responder bids 3NT with other major stopped, 4/5D otherwise)
+  "I have a stopper in H, do you have the other Major covered?"
+  "Don't care about clubs"
+  xx KJxx AJxxx AQ
+- 4D (invite), 5D (to play): 4D is a yucky spot to end up in, may be worth a shot to stretch to 5D
+  "I think that 3NT is probably the wrong spot, I have strong Diamonds"
+  x Axx KQJxxx Axx (we have S^4 at most so worried about the spades running from the lead)
+
+Rebid After 1NT
+---------------
+1D-1NT (showing 6-10, denying 4 card major):
+- <15 (approx. balanced): [signoff] pass
+  Kxx AJx QJxx Kxx
+- min hand (6+ trumps): [non-forcing] 2D (rebid suit at 2-level)
+  x KQxx AQJxxx Jx
+  \__our weak suit (1+3=4 spades on team) can be trouble in NT
+  "Improving the contract back to D instead of NT"
+- med hand (6+ trumps): [invite] 3D (jump rebid suit at 3-level)
+  Ax xx AKJxxx KJx
+  "We are inviting partner to NT, not to game in Ds, with 9+P"
+- min-med unbalanced hand, preference for suit: [non-forcing] 2C (bid a 2nd lower ranking suit)
+  Ax xx KQxxx AJxx
+  "opponents can likely hurt you badly in NT by leading Hs or Ss."
+  "effecitvely opener doesn't like NT and likes these two suits - responder to pick one"
+  If responder has 3 Ds 2 Cs they bid 2D over your 2C (correcting to better fit)
+  Responder should pick up on openers dislike of NT - don't bid 2NT just because you don't like openers suits.
+- max hand, strong 2nd suit: [game-forcing] 3C (jump-shift)
+  Ax x AKJTx KQJTx
+- 18-19, approx balanced: [invite] 2NT
+  Kxx KQx AQx Axx
+
+1M-1NT:
+- max hand, 4M with self-sufficient trump suit (partner may have 0):
+  KQJTxxx x AKx Kx
+  \__loosing only 1 trick here
+
+
+
+Rebid After New Suit
+--------------------
+
+1D-1H (shows 4+ Hs, no 1S => <5 Ss):
+- min | med | max hand, 4+H: 2H | 3H | 4H (raise)
+  Qx KJxx AQJxx Kx = 16V + 2R -1 for doubleton Q = 17 bid 3H
+  \__doubleton Q is weak we are double counting Q and R, if opps. have AK then this is worth 0
+  xx ATxx KQxx Axx = 13V + 1R = 13 bid 2H
+- 4 spades: 1S (rebid spades)
+  partner: pass with min (6-8, 3-4 Ss)
+  KQxx xx AJxx Kxx = 13V = 13 bid 1S (confirming fit takes priority, 1S says I don't have 4 Hs)
+- 12-14P, approx. balanced: 1NT (denies 4 Ss) [does it deny 4 Hs?]
+  Kxx xxx AJxx KQx = 13V = 13 bid 1NT
+- 13-18P, 4+ cards in lower suit, usually 9+ cards in 2 suits: 2C (rebid new suit)
+  Qx xx KJxxx AKxx = 13V + 1L = 14 bids 2C
+- min hand, 6+ Ds: 2D (rebid 1st suit)
+  xx JX KQJxxx KQx = 12V + 2L = 14 bids 2D
+- 18-19P, balanced: 2NT
+  partner: may pass with flat 6V
+  Kxx AJx KQxx AQx = 19P = 19 bids 2NT
+- max hand, 4+ in 2nd suit: [forcing] 2S (jump-shift)
+  AQxx Kx AKxxx Ax = 20V + 1L = 21 bids 2S
+- 16-18P, 6+ cards: [strong invite] 3D (jump rebid suit)
+  parnter: eg. with some D support get to 3NT
+  xxx Kx AKJxxx AJ = 16P + 2L = 18 bids 3D
+          \__ 2L here is very strong (supported by AKJ), takes judgement at higher levels to value this
+
+
+
+Opening Leads:
+--------------
+in NT Lead K from KQTxx "two in a row skip one"
+
+Q from QJT over k from KQxx
+
+Play:
+-----
+
+top of sequence when leading, bottom when following
+Playing the J denies holding the T.
+
+third hand high
+high card from the short side first
+stop pulling trump once opponents are empty
+pull trump unless there's a reason not to
+if there's one high trump left don't draw it
+when defending and have one high trump left - play it to draw declarer's and dummy's trumps
+
+When defending don't constantly switch suits (the declarers get to play last)
+
+with Axx duck twice before A - trying to make an opp. void blocking their play (no way to transfer lead to long suit hand)
+
+Ruffing: in the dummy hand develops tricks, in the long-suit hand it hurts you because it decreases control (ability to draw trumps)
+CrossRuff: ruffing back and forth
+
+Draw trump: unless you have a reason not to
+
+Especially in NT: develop winners right away, keep high cards for later - for now useful for entries and development takes priority
+
+Play 1up from the honest card: With AKQx defense would win with Q, but offense wins with K -> this confuses defenders.
+
+slow looser: 5 in AK5 requires AK to be knocked out first
+
+Defense:
+--------
+Can't follow suit led, discard high card to show A. If partner has K he can then also discard a high card to show he has K (since he knows that A is on our side).
+
+When signaling avoid throwing T as a high signal, might be useful.
+
+Questions
+---------
+Are raises relative (ie. 1H opp. 2C then 4H is limit raise? no that doesn't make sense)
+
+- 12-14P, approx. balanced: 1NT (denies 4 Ss) [does it deny 4 Hs?]
+  Kxx xxx AJxx KQx = 13V = 13 bid 1NT
